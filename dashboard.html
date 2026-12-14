@@ -1,0 +1,1581 @@
+<!doctype html>
+<html lang="bn" data-theme="bloodmoon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050405">
+<title>OG BOT · Control</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23e8b84a'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   OG BOT · Control panel
+   1. Themes (CSS variables)   2. Base & layout
+   3. Header, nav, views       4. Home: hero, tiles, buttons, guild cards
+   5. Squad & logs             6. Settings & code tab
+   7. Sheets (wizard, themes, language)
+   8. Guild ID scan animation  9. Toast & motion
+   ========================================================= */
+
+/* 1. Themes ------------------------------------------------ */
+/* Default (royal): dark navy with gold accent */
+:root{
+  --bg:#0a0c12;--bg2:#0e1119;--surf:#121622;--surf2:#171c2a;
+  --line:#232a3c;--line2:#2c3550;
+  --txt:#e8ecf6;--mut:#8a93a9;--faint:#5b6479;
+  --a:#e8b84a;--a2:#c9962b;--a-soft:rgba(232,184,74,.12);--a-line:rgba(232,184,74,.32);
+  --ok:#34d399;--wait:#fbbf24;--bad:#f87171;
+  --r-lg:18px;--r-md:13px;--r-sm:10px;
+}
+:root[data-theme="emerald"]{--a:#34d399;--a2:#059669;--a-soft:rgba(52,211,153,.12);--a-line:rgba(52,211,153,.32)}
+:root[data-theme="ocean"]{--a:#60a5fa;--a2:#2563eb;--a-soft:rgba(96,165,250,.12);--a-line:rgba(96,165,250,.32)}
+:root[data-theme="bloodmoon"]{
+  --bg:#050405;--bg2:#0a0708;--surf:#130c0e;--surf2:#1c0f12;
+  --line:#301c20;--line2:#55222a;
+  --txt:#f5f2f2;--mut:#b5a7a9;--faint:#817174;
+  --a:#ff1a24;--a2:#9e0009;--a-soft:rgba(255,26,36,.13);--a-line:rgba(255,26,36,.45);
+}
+
+/* 2. Base & layout ----------------------------------------- */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--txt);font-family:"Hind Siliguri","Inter",system-ui,sans-serif;font-size:14px;line-height:1.55;overflow:hidden;-webkit-font-smoothing:antialiased;transition:background .4s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 480px at 50% -12%,var(--a-soft),transparent 62%)}
+button,input,textarea{font:inherit;color:inherit}
+.app{position:relative;z-index:1;max-width:580px;height:100%;height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom))}
+
+/* 3. Header, nav, views ------------------------------------ */
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 12px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;font:800 14px "Inter",sans-serif;letter-spacing:.05em;color:#fff;background:linear-gradient(145deg,var(--a),var(--a2));box-shadow:0 8px 18px -10px var(--a)}
+.wm{font-weight:800;font-size:18px;letter-spacing:.03em;line-height:1.1;white-space:nowrap}
+.wm small{display:block;font-size:10px;font-weight:600;letter-spacing:.16em;color:var(--mut);margin-top:3px}
+.iconbtn{cursor:pointer;flex:none;width:42px;height:42px;border-radius:999px;display:grid;place-items:center;color:var(--a);background:var(--a-soft);border:1px solid var(--a-line);transition:transform .15s}
+.iconbtn:active{transform:scale(.94)}
+.iconbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+
+.views{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:2px 2px 18px;display:none;flex-direction:column;gap:12px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.view.on{display:flex;animation:fadeUp .35s ease both}
+.view.on>*{animation:fadeUp .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.nav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:8px;padding:5px;border-radius:var(--r-lg);background:var(--surf);border:1px solid var(--line)}
+.ni{position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;background:none;border:0;border-radius:12px;color:var(--mut);font-size:10.5px;font-weight:600;transition:color .25s,background .25s}
+.ni svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.ni.on{color:var(--a);background:var(--a-soft)}
+.ni.on svg{transform:translateY(-1px) scale(1.06)}
+.ni.hit svg{animation:hit .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hit{0%{transform:scale(.6)}55%{transform:scale(1.3)}100%{transform:scale(1)}}
+.badgeN{position:absolute;top:4px;right:22%;min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--a);color:#fff;font-size:9.5px;font-weight:800;display:none;align-items:center;justify-content:center}
+.badgeN.on{display:flex}
+
+/* 4. Home --------------------------------------------------- */
+.statusline{flex:none;display:flex;gap:7px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--surf);border:1px solid var(--line);white-space:nowrap}
+.pill svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pd{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.pd.on{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.hero{position:relative;flex:none;overflow:hidden;padding:20px 18px 18px;border-radius:var(--r-lg);background:linear-gradient(160deg,var(--surf2),var(--surf));border:1px solid var(--line)}
+.hero::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--a),transparent)}
+.hero-top{display:flex;align-items:center;gap:10px}
+.hl{font-size:13px;font-weight:600;color:var(--mut)}
+.hsub{font-size:11px;color:var(--faint);margin-top:2px}
+.hero-top .lv{margin-left:auto}
+.hn{margin-top:14px;font-weight:800;font-size:clamp(38px,12vw,52px);line-height:1.05;letter-spacing:-.01em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--a) 75%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lv{font-size:12px;font-weight:700;color:var(--ok);white-space:nowrap}
+.lv.st{color:var(--wait)}
+.lv.off{color:var(--bad)}
+.fl{position:absolute;left:50%;top:42%;font-weight:800;font-size:18px;color:var(--ok);pointer-events:none;animation:floatup 1.2s ease-out forwards;white-space:nowrap}
+@keyframes floatup{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-40px);opacity:0}}
+
+.tiles{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tile{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:9px;padding:9px 12px 9px 9px;border-radius:14px;background:var(--surf);border:1px solid var(--line);min-width:0}
+.tile .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.tile .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile .k{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v{font-weight:800;font-size:20px;color:var(--txt);font-variant-numeric:tabular-nums}
+
+.procline{flex:none;display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:var(--r-md);background:var(--surf);border:1px solid var(--a-line)}
+.procline .bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;position:relative;margin-top:7px}
+.procline .bar i{position:absolute;top:0;bottom:0;width:40%;border-radius:4px;background:var(--a);animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{from{left:-40%}to{left:100%}}
+.loader{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--a);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.note{flex:none;font-size:12.5px;color:var(--mut);padding:9px 12px;border-radius:var(--r-sm);background:var(--surf);border:1px dashed var(--line2)}
+
+.btns{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.b3{position:relative;overflow:hidden;height:56px;border:0;border-radius:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-weight:700;font-size:14px;letter-spacing:.02em;background:var(--c);box-shadow:0 7px 0 color-mix(in srgb,var(--c) 45%,#000),0 14px 24px -14px var(--c);transition:transform .2s,box-shadow .2s,filter .2s}
+.b3:not(.busy):hover{filter:brightness(1.08);transform:translateY(-2px)}
+.b3:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 45%,#000)}
+.b3 svg{width:16px;height:16px;flex:none}
+.b3.go{--c:#16a34a}
+.b3.st{--c:#dc2626}
+.b3.rs{--c:#b45309}
+.b3.live{outline:2px solid var(--c);outline-offset:3px}
+.b3.busy{pointer-events:none;opacity:.6}
+.rip{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:rgba(255,255,255,.5);pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{to{transform:scale(12);opacity:0}}
+
+.sec{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.sec>span:first-child{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.04em}
+.cnt{font-size:11px;color:var(--faint);font-weight:600}
+
+.grid{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.gcard{position:relative;padding:12px 12px 10px;border-radius:var(--r-md);background:var(--surf);border:1px solid var(--line);min-width:0;overflow:hidden;transition:transform .3s,border-color .3s}
+.gcard:hover{transform:translateY(-2px);border-color:var(--a-line)}
+.gcard.bump{animation:bump .5s ease-out}
+.gcard.gc-in{animation:boardIn .75s cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.015)}100%{transform:scale(1)}}
+@keyframes boardIn{from{opacity:0;transform:perspective(600px) rotateX(-14deg) translateY(18px) scale(.92)}to{opacity:1;transform:none}}
+#guilds.flash{animation:flash 1s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--a-soft)}30%{box-shadow:0 0 0 4px var(--a-soft),0 0 40px -6px var(--a)}100%{box-shadow:0 0 0 0 transparent}}
+.gc-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-num{display:block;margin-top:4px;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.gc-cap{font-size:10.5px;color:var(--faint);font-weight:600}
+.gc-spark{width:100%;height:30px;display:block;margin:7px 0 4px}
+.sl{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.gc-row{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-weight:600;gap:4px}
+.gc-row b{color:var(--txt);font-weight:700;font-variant-numeric:tabular-nums}
+.gc-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px 6px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line);font-size:10.5px;color:var(--faint);font-weight:600}
+.gc-id{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--mut);background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);font-size:12.5px;font-weight:600;padding:18px 12px;border-radius:var(--r-md);border:1px dashed var(--line2)}
+
+/* 5. Squad & logs ------------------------------------------ */
+.card{flex:none;padding:14px 15px;border-radius:var(--r-lg);background:var(--surf);border:1px solid var(--line)}
+.card h3{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut)}
+.kv{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--mut)}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:700;color:var(--txt);text-align:right;font-variant-numeric:tabular-nums}
+.bots{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.bot{display:flex;flex-direction:column;gap:8px;padding:11px;border-radius:var(--r-md);background:var(--surf);border:1px solid var(--line);min-width:0}
+.bot .n{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bot .row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.chip{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.c-ok{background:rgba(52,211,153,.12);color:#6ee7b7}
+.c-run{background:rgba(96,165,250,.12);color:#93c5fd}
+.c-wait{background:rgba(251,191,36,.12);color:#fcd34d}
+.c-er{background:rgba(248,113,113,.12);color:#fca5a5}
+.c-off{background:rgba(138,147,169,.14);color:#b6bfd3}
+.bot .pdx{background:var(--faint)}
+.bot .pdx.on{background:var(--a);animation:pulse 1.6s ease-in-out infinite}
+
+.logbar{flex:none;display:flex;gap:8px;align-items:center}
+.logbar .sec{flex:1;margin:0}
+.tg{cursor:pointer;font-weight:700;font-size:11px;letter-spacing:.04em;padding:7px 11px;border-radius:999px;color:var(--mut);background:var(--surf);border:1px solid var(--line);transition:all .2s;white-space:nowrap}
+.tg:active{transform:scale(.95)}
+.tg.on{color:var(--a);background:var(--a-soft);border-color:var(--a-line)}
+.term{flex:1;min-height:200px;overflow:auto;border-radius:var(--r-lg);padding:12px 13px;background:var(--bg2);border:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:11.5px;line-height:1.7}
+.term div{white-space:pre-wrap;word-break:break-word}
+.lg-ok{color:#6ee7b7}.lg-er{color:#fca5a5}.lg-w{color:#fcd34d}.lg-m{color:#aab3c9}
+.caret{display:inline-block;width:7px;height:13px;background:var(--a);vertical-align:-2px;animation:pulse 1s steps(2) infinite}
+
+/* 6. Settings & code tab ----------------------------------- */
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:6px}
+.th{cursor:pointer;padding:10px 8px 9px;border-radius:var(--r-md);text-align:center;font-size:12px;font-weight:700;color:var(--mut);background:var(--bg2);border:1px solid var(--line);transition:border-color .2s,color .2s}
+.th:hover{color:var(--txt)}
+.th i{display:block;height:24px;border-radius:8px;margin-bottom:7px}
+.th.on{color:var(--txt);border-color:var(--a)}
+.t-blood i{background:radial-gradient(circle,#ff1a24 0 10px,#0a0506 11px)}
+.t-royal i{background:linear-gradient(90deg,#f5d37a,#e8b84a,#8a6420)}
+.t-emerald i{background:linear-gradient(90deg,#86efc4,#34d399,#065f46)}
+.t-ocean i{background:linear-gradient(90deg,#bfdbfe,#60a5fa,#1e3a8a)}
+
+.flist{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.flist::-webkit-scrollbar{display:none}
+.flist button{flex:none;cursor:pointer;font:600 11.5px "JetBrains Mono",monospace;color:var(--mut);background:var(--surf);border:1px solid var(--line);border-radius:9px;padding:6px 9px;white-space:nowrap}
+.flist button.on{color:var(--a);border-color:var(--a-line);background:var(--a-soft)}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.fname{font:600 12px "JetBrains Mono",monospace;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed{width:100%;height:240px;resize:vertical;font:12px/1.5 "JetBrains Mono",monospace;color:var(--txt);background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-md);padding:10px;outline:none;white-space:pre;overflow:auto;tab-size:4}
+.ed:focus{border-color:var(--a-line)}
+.fmsg{font-size:12px;color:var(--mut);min-height:16px;margin-top:6px}
+.cmdrow{display:flex;gap:8px;margin-bottom:8px}
+.cmdrow .inp{margin:0;font:500 13px "JetBrains Mono",monospace;padding:9px 11px}
+.cmdout{font:11.5px/1.5 "JetBrains Mono",monospace;color:#aab3c9;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-md);padding:10px;min-height:110px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0}
+.warn{font-size:11.5px;color:var(--wait);margin:0 0 8px;line-height:1.5}
+
+/* 7. Sheets, options, inputs ------------------------------- */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(3,3,5,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet-card{position:relative;width:100%;max-width:520px;border-radius:22px;padding:18px 16px 16px;background:var(--surf);border:1px solid var(--line2);box-shadow:0 30px 60px rgba(0,0,0,.6);transform:translateY(24px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet.on .sheet-card{transform:none}
+.sheet-card::before{content:"";position:absolute;left:24px;right:24px;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--a),transparent)}
+.ttl{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--txt);margin:2px 2px 12px}
+.ttl::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--a);box-shadow:0 0 10px var(--a);flex:none}
+.opt{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:11px;border-radius:16px;border:1px solid var(--line);cursor:pointer;color:var(--txt);font-weight:600;font-size:14px;text-align:left;background:var(--bg2);box-shadow:0 6px 0 -1px rgba(0,0,0,.45);transition:transform .2s,border-color .2s,background .2s}
+.opt:hover{border-color:var(--a-line);background:var(--surf2);transform:translateY(-2px)}
+.opt:active{transform:translateY(3px);box-shadow:none}
+.opt b{min-width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--a-soft);color:var(--a);font-weight:800;font-size:14px}
+.opt small{margin-left:auto;color:var(--faint);font-weight:600;font-size:11.5px;text-align:right}
+.opt.sl{animation:fromL .6s cubic-bezier(.2,.9,.3,1.2) both}
+.opt.sr{animation:fromR .6s cubic-bezier(.2,.9,.3,1.2) both}
+.opt.cty{animation:flip .7s cubic-bezier(.2,.9,.3,1.2) both;min-height:72px}
+@keyframes fromL{from{opacity:0;transform:translateX(-60px)}}
+@keyframes fromR{from{opacity:0;transform:translateX(60px)}}
+@keyframes flip{from{opacity:0;transform:perspective(600px) rotateX(-90deg) translateY(20px)}}
+.flag{font-style:normal;font-size:22px;line-height:1}
+.back{background:none;border:1px dashed var(--line2);color:var(--mut);border-radius:var(--r-md);padding:10px;width:100%;font-weight:600;font-size:13px;cursor:pointer;margin-top:4px;transition:color .2s,border-color .2s}
+.back:hover{color:var(--txt);border-color:var(--a-line)}
+.inp{width:100%;font:600 17px "Inter",system-ui,sans-serif;color:var(--txt);background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r-md);padding:11px 12px;margin:4px 0 8px;outline:none;transition:border-color .25s,box-shadow .3s}
+.inp:focus{border-color:var(--a);box-shadow:0 0 0 4px var(--a-soft)}
+.inp.bad{border-color:var(--bad);animation:shake .5s}
+.err{min-height:0;font-size:12.5px;font-weight:700;color:#fecaca}
+.err:not(:empty){padding:10px 12px;margin-bottom:8px;border-radius:12px;border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.12);text-align:center}
+.prem{font-size:12.5px;color:var(--mut);margin:0 0 12px;line-height:1.6}
+.lang{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lang .opt{margin:0}
+.lang .opt.sel{border-color:var(--a);background:var(--a-soft)}
+.gv-paste{width:100%;height:42px;border-radius:var(--r-md);cursor:pointer;color:var(--txt);background:var(--surf2);border:1px solid var(--line2);font-weight:700;font-size:13px;margin-bottom:8px}
+.gv-paste:hover{border-color:var(--a-line);color:var(--a)}
+
+/* 8. Guild ID scan animation ------------------------------- */
+.gv{display:flex;flex-direction:column;gap:14px}
+.gv.out{animation:outUp .48s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes outUp{to{opacity:0;transform:translateY(-24px) scale(.95);filter:blur(3px)}}
+.gv-tv{position:relative;border-radius:20px;padding:3px;background:linear-gradient(135deg,var(--a),transparent 45%,var(--a2));box-shadow:0 0 36px -14px var(--a)}
+.gv-tv.bad{background:linear-gradient(135deg,var(--bad),transparent 45%,#7f1d1d);animation:shake .5s both}
+.gv-screen{position:relative;overflow:hidden;border-radius:17px;min-height:200px;padding:16px 12px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--a) 22%,#05070b),#05070b 70%)}
+.gv-screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+.gv-tv.on .gv-screen{animation:tvOn .7s cubic-bezier(.2,.9,.3,1) both}
+@keyframes tvOn{0%{clip-path:inset(49% 0 49% 0);filter:brightness(3)}55%{clip-path:inset(0);filter:brightness(1.5)}100%{clip-path:inset(0);filter:none}}
+.gv-lbl{font:700 10.5px "Inter",sans-serif;letter-spacing:.22em;color:var(--mut);z-index:1}
+.gv-id{position:relative;display:flex;justify-content:center;gap:4px;padding:14px 0 6px;direction:ltr;z-index:1}
+.gv-ch{font:800 clamp(17px,5.6vw,28px)/1 "JetBrains Mono",monospace;min-width:.62em;text-align:center;color:var(--txt);opacity:0;transform:translateY(8px);transition:color .25s,text-shadow .25s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+.gv-ch.in{opacity:1;transform:none}
+.gv-ch.lit{color:var(--ok);text-shadow:0 0 16px var(--ok);transform:translateY(-3px)}
+.gv-ch.bad{color:var(--bad);text-shadow:0 0 16px var(--bad);transform:translateY(-3px)}
+.gv-lens{position:absolute;left:0;top:0;width:58px;height:58px;border-radius:50%;border:3px solid var(--a);background:radial-gradient(circle at 50% 45%,#1d2638,#090c13 75%);display:grid;place-items:center;opacity:0;pointer-events:none;z-index:2;box-shadow:0 0 22px -2px var(--a)}
+.gv-lens::before{content:"";position:absolute;inset:3px;border-radius:50%;background:linear-gradient(140deg,rgba(255,255,255,.35),transparent 45%)}
+.gv-lens b{font:800 30px/1 "JetBrains Mono",monospace;color:#fff;text-shadow:0 0 14px var(--a)}
+.gv-lens.scan{opacity:1}
+.gv-lens.bad{border-color:var(--bad);box-shadow:0 0 22px -2px var(--bad)}
+.gv-prog{position:relative;z-index:1;width:100%;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.gv-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a2),var(--a));box-shadow:0 0 12px var(--a)}
+.gv-prog.run i{animation:fill 3s linear forwards}
+@keyframes fill{to{width:100%}}
+.gv-st{position:relative;z-index:1;font-size:13px;font-weight:700;color:var(--mut);text-align:center;min-height:20px;transition:color .3s}
+.gv-st.ok{color:var(--ok)}
+.gv-st.fail{color:var(--bad)}
+.gv-tick{position:relative;z-index:1;width:0;height:0;opacity:0;overflow:hidden;display:grid;place-items:center;border-radius:50%;transition:all .4s cubic-bezier(.2,1.4,.4,1)}
+.gv-tick.on{width:58px;height:58px;opacity:1;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:var(--ok);box-shadow:0 0 24px -4px var(--ok)}
+.gv-tick svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.gv-tick path{stroke-dasharray:30;stroke-dashoffset:30}
+.gv-tick.on path{animation:draw .5s .15s ease forwards}
+.gv-name{position:relative;z-index:1;opacity:0;text-align:center}
+.gv-name.on{opacity:1}
+.gv-name span{display:inline-block;font:600 clamp(34px,11vw,44px)/1.1 "Dancing Script","Segoe Script",cursive;color:var(--a);text-shadow:0 0 18px var(--a-line);clip-path:inset(0 100% 0 0)}
+.gv-name.on span{animation:reveal 1.1s .1s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes reveal{to{clip-path:inset(0 0 0 0)}}
+.gv-sign{position:relative;overflow:hidden;width:100%;height:56px;border:0;border-radius:16px;cursor:pointer;color:#fff;font-weight:700;font-size:15px;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 7px 0 color-mix(in srgb,var(--a2) 70%,#000);opacity:0;pointer-events:none;transition:opacity .4s,transform .2s}
+.gv-sign.on{opacity:1;pointer-events:auto}
+.gv-sign.on::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:sheen 2.6s ease-in-out infinite}
+@keyframes sheen{0%,55%{left:-60%}100%{left:130%}}
+.gv-sign:active{transform:translateY(5px);box-shadow:0 2px 0 color-mix(in srgb,var(--a2) 70%,#000)}
+.gv-sign.go{transform:scale(.97);filter:brightness(1.15)}
+.gv-err{display:none;font-size:12.5px;font-weight:700;color:#fecaca;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.45);border-radius:12px;padding:9px 12px;text-align:center}
+.gv-err.on{display:block;animation:fadeUp .4s ease both}
+.gv-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gv-replay,.gv-back{height:44px;border-radius:var(--r-md);cursor:pointer;font-weight:700;font-size:13px;background:var(--surf2);border:1px solid var(--line2);color:var(--a);transition:transform .2s}
+.gv-back{color:var(--mut);font-weight:600}
+.gv-replay:active,.gv-back:active{transform:translateY(3px)}
+.gv-replay.spin{animation:spin .6s ease}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+
+/* 9. Light jet, toast, reduced motion ---------------------- */
+#jet{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+#toast{position:fixed;z-index:30;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,120px);opacity:0;visibility:hidden;width:max-content;max-width:92vw;padding:10px 16px;border-radius:12px;font-weight:600;font-size:13px;background:var(--surf2);border:1px solid var(--a-line);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility .3s}
+#toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+#toast.bad{border-color:rgba(248,113,113,.5)}
+@media (max-height:800px){.hn{font-size:36px}.b3{height:50px}.gc-num{font-size:19px}}
+@media (max-width:360px){.gv-ch{font-size:17px}.gv-id{gap:3px}.tiles{gap:7px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---- web sections (copied from the web control page, restyled to the panel) ---- */
+.nav{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(66px,1fr);overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.ni{min-width:66px;font-size:10px;padding:8px 2px 7px}
+.card{flex:none;padding:15px;border-radius:var(--r-lg);background:var(--surf);border:1px solid var(--line)}
+.card h2,.card h3{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--txt)}
+.card .hint{margin-top:10px}
+.sub{font-size:11px;letter-spacing:.14em;color:var(--a);font-weight:700;text-transform:uppercase}
+.lb{display:block;font-size:12px;color:var(--mut);margin:6px 0 2px}
+.fi{display:block;width:100%;padding:11px 12px;margin:2px 0 8px;border-radius:var(--r-md);background:var(--bg2);border:1px solid var(--line2);color:var(--txt);outline:none;font:500 14px "Inter",system-ui,sans-serif;transition:border-color .2s,box-shadow .2s}
+textarea.fi{resize:vertical;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.fi:focus{border-color:var(--a);box-shadow:0 0 0 3px var(--a-soft)}
+select.fi{appearance:auto}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.bw{cursor:pointer;width:100%;height:46px;border:0;border-radius:var(--r-md);color:#fff;font-weight:700;font-size:14px;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 6px 0 color-mix(in srgb,var(--a2) 70%,#000);transition:transform .15s,filter .2s;margin-top:2px}
+.bw:hover{filter:brightness(1.08)}
+.bw:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--a2) 70%,#000)}
+.bw.ghost{background:var(--surf2);border:1px solid var(--line2);box-shadow:none;color:var(--txt)}
+.bw.danger{background:linear-gradient(135deg,#dc2626,#7f1d1d);box-shadow:0 6px 0 #5b0d0d}
+.bw.sm{height:34px;width:auto;padding:0 12px;font-size:12px;border-radius:9px;margin:0;box-shadow:0 3px 0 color-mix(in srgb,var(--a2) 70%,#000)}
+.bw.sm.ghost{box-shadow:none}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.tablewrap{overflow:auto;border-radius:var(--r-md);border:1px solid var(--line)}
+table.tb{width:100%;border-collapse:collapse;min-width:560px;font-size:12.5px}
+table.tb th,table.tb td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.tb th{color:var(--a);font-weight:600;background:var(--bg2)}
+.stt{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(52,211,153,.13);color:#7ef0c4}
+.stt.paused{background:rgba(251,191,36,.13);color:#fde08a}
+.result{white-space:pre-wrap;color:var(--mut);font-size:12.5px;margin-top:8px;min-height:18px;line-height:1.6;word-break:break-word}
+.gstat{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.gstat .stat .v{font-size:22px}
+.kvgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kvgrid .stat .v{font-size:22px}
+.pill-live{color:var(--ok);font-weight:700;font-size:12px}
+.sec-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px;flex-wrap:wrap}
+.help p{font-size:13px;color:var(--mut);line-height:1.7;margin:0 0 10px}
+.tele{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:var(--r-md);text-decoration:none;color:#fff;font-weight:700;background:linear-gradient(135deg,#229ed9,#1a6fa3);box-shadow:0 6px 0 #124d70;margin-top:4px}
+.tele:active{transform:translateY(3px);box-shadow:0 2px 0 #124d70}
+.logbox{height:380px;overflow:auto;padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font:12px/1.7 "JetBrains Mono",monospace;color:#cbbfc1}
+.logbox div{padding:3px 0;border-bottom:1px solid #ffffff08;white-space:pre-wrap;word-break:break-word}
+.logbox .success{color:#7ef0c4}.logbox .warning{color:#fde08a}.logbox .error{color:#ff8a92}
+.ghero{padding:16px;border-radius:var(--r-lg);background:linear-gradient(150deg,var(--surf2),var(--surf));border:1px solid var(--a-line)}
+.ghero h2{font-size:20px;margin:4px 0 6px;font-weight:800}
+.ghero .hint{margin:0}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <img class="mark" src="/assets/og-logo.jpg" alt="OG BOT" style="object-fit:cover">
+      <div class="wm">OG BOT<small>BR RANK · GLORY</small></div>
+    </div>
+    <button class="iconbtn" id="langBtn" aria-label="Language">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/></svg>
+    </button>
+  </header>
+
+<main class="views">
+
+    <!-- ===== 0 · HOME (panel overview + web overview + quick actions) ===== -->
+    <section class="view on" id="v0">
+      <div class="statusline" id="statusline"></div>
+
+      <div class="hero" id="hero">
+        <div class="hero-top">
+          <div style="min-width:0">
+            <div class="hl">এই সেশনে মোট গ্লোরি</div>
+            <div class="hsub" id="ghSince">শুরু হয়নি</div>
+          </div>
+          <span class="lv" id="ghLive">● অপেক্ষা</span>
+        </div>
+        <div class="hn" id="ghNum">0</div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile" style="--c:#e8b84a"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><div><div class="k">গ্লোরি</div><div class="v" id="tGlory">0</div></div></div>
+        <div class="tile" style="--c:#34d399"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><div class="k">অনলাইন</div><div class="v" id="tOnline">0</div></div></div>
+        <div class="tile" style="--c:#60a5fa"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg></span><div><div class="k">মোট বট</div><div class="v" id="tBots">0</div></div></div>
+        <div class="tile" style="--c:#c084fc"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V6z"/></svg></span><div><div class="k">গিল্ড</div><div class="v" id="tGuilds">0</div></div></div>
+      </div>
+
+      <div class="procline" id="procline" hidden>
+        <div class="loader"></div>
+        <div style="flex:1;min-width:0"><div id="procTxt" style="font-size:13px;font-weight:600">অ্যাকাউন্ট তৈরি হচ্ছে…</div><div class="bar"><i></i></div></div>
+      </div>
+      <div class="note" id="note" hidden></div>
+
+      <div class="btns">
+        <button class="b3 go" id="bGo"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg><span>শুরু</span></button>
+        <button class="b3 st" id="bSt"><svg viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5" fill="currentColor"/></svg><span>বন্ধ</span></button>
+        <button class="b3 rs" id="bRs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg><span>আবার</span></button>
+      </div>
+
+      <div class="card">
+        <div class="sec-bar"><h2>Overview</h2><button class="bw sm ghost" id="refreshAll">↻ Refresh</button></div>
+        <div class="kvgrid">
+          <div class="stat"><div class="k">Total Accounts</div><div class="v" id="ov_accounts">0</div></div>
+          <div class="stat"><div class="k">Matches Started</div><div class="v" id="ov_matches">0</div></div>
+          <div class="stat"><div class="k">Total EXP Gained</div><div class="v" id="ov_exp">0</div></div>
+          <div class="stat"><div class="k">EXP / Hour</div><div class="v" id="ov_exph">0</div></div>
+          <div class="stat"><div class="k">Active Matches</div><div class="v" id="ov_active">0</div></div>
+          <div class="stat"><div class="k">Runtime</div><div class="v" id="ov_uptime" style="font-size:17px">—</div></div>
+          <div class="stat"><div class="k">Total Matches</div><div class="v" id="ov_total_matches">0</div></div>
+          <div class="stat"><div class="k">Accounts Running</div><div class="v" id="ov_running">0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Quick Actions</h2>
+        <div class="row2" style="margin-top:8px">
+          <button class="bw ghost" data-go="2">＋ Add Account</button>
+          <button class="bw ghost" data-go="3">Guild Info</button>
+          <button class="bw ghost" data-go="4">Auto Guild Join</button>
+          <button class="bw ghost" data-go="5">View Logs</button>
+        </div>
+        <p class="hint">Manage accounts, pause or resume workers, refresh profiles, submit clan join requests, and monitor activity directly from this website.</p>
+      </div>
+
+      <div class="sec"><span>গিল্ড · লাইভ</span><span class="cnt" id="gN"></span></div>
+      <section class="grid" id="guilds"></section>
+    </section>
+
+    <!-- ===== 1 · SQUAD ===== -->
+    <section class="view" id="v1">
+      <div class="card">
+        <h3>টিম কন্ট্রোল</h3>
+        <div class="kv"><span>সার্ভার</span><b id="sqRegion">—</b></div>
+        <div class="kv"><span>ভোট</span><b id="sqVotes">—</b></div>
+        <div class="kv"><span>গিল্ড</span><b id="sqGuild">—</b></div>
+        <div class="kv"><span>অবস্থা</span><b id="sqPhase">—</b></div>
+      </div>
+      <div class="card">
+        <h3>স্কোয়াড অ্যাক্টিভিটি</h3>
+        <div class="kv"><span>এখন</span><b id="sqNow">অপেক্ষা</b></div>
+        <div class="kv"><span>অনলাইন বট</span><b id="sqOn">0 / 0</b></div>
+        <div class="kv"><span>ম্যাচে আছে</span><b id="sqMatch">0</b></div>
+      </div>
+      <div class="sec"><span>বট লাইভ স্ট্যাটাস</span><span class="cnt" id="bN">0</span></div>
+      <div class="bots" id="bots"></div>
+    </section>
+
+    <!-- ===== 2 · ACCOUNTS (Account Manager, Add UID, Add JWT) ===== -->
+    <section class="view" id="v2">
+      <div class="card">
+        <div class="sec-bar"><h2>Account Manager</h2><button class="bw sm ghost" id="reloadAcc">↻ Reload</button></div>
+        <div class="tablewrap">
+          <table class="tb">
+            <thead><tr><th>UID</th><th>Nickname</th><th>Level</th><th>EXP</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="account_rows"><tr><td colspan="6">Loading accounts…</td></tr></tbody>
+          </table>
+        </div>
+        <button class="bw ghost" id="pauseAll" style="margin-top:10px">Ⅱ Pause / Resume All</button>
+      </div>
+      <div class="card">
+        <h2>Add UID Account</h2>
+        <label class="lb">UID</label>
+        <input class="fi" id="new_uid" placeholder="Enter account UID">
+        <label class="lb">Password</label>
+        <input class="fi" id="new_password" type="password" placeholder="Enter password">
+        <button class="bw" id="addAcc">＋ Add Account</button>
+        <h2 style="margin-top:16px">Add JWT Token</h2>
+        <label class="lb">JWT Token</label>
+        <textarea class="fi" id="new_token" rows="3" placeholder="Paste JWT token"></textarea>
+        <button class="bw" id="addTok">＋ Add Token</button>
+        <div class="result" id="account_result"></div>
+      </div>
+    </section>
+
+    <!-- ===== 3 · GUILD TOOLS ===== -->
+    <section class="view" id="v3">
+      <div class="ghero">
+        <div class="sub">GUILD CONTROL CENTER</div>
+        <h2 id="guild_name_top">Select a Guild to Begin</h2>
+        <div class="hint" id="guild_identity">Guild information will appear here.</div>
+        <button class="bw ghost" id="refreshGuild" style="margin-top:12px">↻ Refresh Guild</button>
+      </div>
+      <div class="card">
+        <div class="row2">
+          <div>
+            <label class="lb">Guild ID</label>
+            <input class="fi" id="guild_id" inputmode="numeric" placeholder="Enter Guild ID">
+          </div>
+          <div>
+            <label class="lb">Region</label>
+            <select class="fi" id="guild_region">
+              <option>IND</option><option>BD</option><option>SG</option><option>ME</option><option>BR</option>
+              <option>NA</option><option>PK</option><option>VN</option><option>ID</option><option>RU</option>
+              <option>TH</option><option>SAC</option><option>TW</option><option>CIS</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <button class="bw ghost" id="guildPreview">Preview Guild</button>
+          <button class="bw" id="startGuild">▶ Start Guild + Auto Join</button>
+        </div>
+        <div class="result" id="guild_result"></div>
+      </div>
+      <div class="gstat">
+        <div class="stat"><div class="k">Current Glory</div><div class="v" id="guild_glory">—</div></div>
+        <div class="stat"><div class="k">Bot Contributed</div><div class="v" id="guild_bot_glory">—</div></div>
+        <div class="stat"><div class="k">Next Level Required</div><div class="v" id="guild_next_glory">—</div></div>
+        <div class="stat"><div class="k">Members</div><div class="v" id="guild_members_count">—</div></div>
+      </div>
+      <div class="card">
+        <div class="sec-bar"><h2>Guild Members</h2><span class="pill-live" id="guild_live_status">● Waiting</span></div>
+        <div class="tablewrap">
+          <table class="tb">
+            <thead><tr><th>UID</th><th>Name</th><th>Level</th><th>Role</th><th>Glory / Score</th><th>Status</th></tr></thead>
+            <tbody id="guild_member_rows"><tr><td colspan="6">Select a guild and press Start.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Guild Join Requests</h2>
+        <p class="hint">When you add an account in Account Manager, the server saves it in accounts.json and queues a guild join request for the currently selected guild. Existing accounts are processed when you press Start Guild + Auto Join.</p>
+      </div>
+    </section>
+
+    <!-- ===== 4 · AUTO GUILD JOIN ===== -->
+    <section class="view" id="v4">
+      <div class="card">
+        <h2>Auto Guild Join Wizard</h2>
+        <label class="lb">Upload TXT file (UID:PASSWORD per line)</label>
+        <input class="fi" id="join_file" type="file" accept=".txt,text/plain">
+        <label class="lb">Or paste account lines</label>
+        <textarea class="fi" id="join_text" rows="7" placeholder="123456789:password"></textarea>
+        <label class="lb">Target Guild ID</label>
+        <input class="fi" id="join_guild" placeholder="Guild ID">
+        <button class="bw" id="submitJoin">Process Accounts & Join</button>
+        <div class="result" id="join_result"></div>
+        <p class="hint">Use only accounts you own or are authorized to manage. Credentials are submitted to this server for processing.</p>
+      </div>
+      <div class="card">
+        <h2>Workflow</h2>
+        <p class="hint">1. Upload a TXT file or paste UID:PASSWORD lines.<br>2. Enter the target Guild ID.<br>3. The website adds valid accounts to the account roster.</p>
+        <p class="hint">Join requests are sent automatically when a guild is selected and an account is added. This panel does not claim an account joined until the server confirms the request.</p>
+      </div>
+      <div class="card">
+        <h2>Clan Join</h2>
+        <label class="lb">Clan ID</label>
+        <input class="fi" id="clan_id" inputmode="numeric" placeholder="Clan ID">
+        <button class="bw ghost" id="clanJoin">Send Join Requests</button>
+        <div class="result" id="clan_result"></div>
+      </div>
+    </section>
+
+    <!-- ===== 5 · LOGS ===== -->
+    <section class="view" id="v5">
+      <div class="logbar">
+        <div class="sec"><span>Live Logs</span></div>
+        <button class="tg on" id="follow">LIVE ON</button>
+        <button class="tg" id="clearLog">CLEAR</button>
+      </div>
+      <div class="logbox" id="logs_box">Connecting to live log stream…</div>
+    </section>
+
+    <!-- ===== 6 · SETTINGS & HELP ===== -->
+    <section class="view" id="v6">
+      <div class="card">
+        <h3>থিম</h3>
+        <div class="themes">
+          <div class="th t-blood" data-t="bloodmoon"><i></i>ব্লাড মুন</div>
+          <div class="th t-royal" data-t="royal"><i></i>গোল্ড</div>
+          <div class="th t-emerald" data-t="emerald"><i></i>এমারেল্ড</div>
+          <div class="th t-ocean" data-t="ocean"><i></i>ওশান</div>
+        </div>
+        <button class="bw ghost" id="langBtn2" style="margin-top:12px">🌐 Language</button>
+      </div>
+      <div class="card">
+        <h2>System Settings</h2>
+        <p class="hint">Dashboard refresh interval: 3 seconds<br>Log refresh interval: 2 seconds<br>Theme: OG BOT Premium<br>Control mode: Website only</p>
+        <button class="bw ghost" id="refreshAll2">Refresh Dashboard Data</button>
+        <div class="kv" style="margin-top:10px"><span>ওবি ভার্সন</span><b id="setOb">—</b></div>
+        <div class="kv"><span>মোট সেশন গ্লোরি</span><b id="setGain">0</b></div>
+        <div class="kv"><span>শুরু</span><b id="setSince">—</b></div>
+        <div class="kv"><span>সংযোগ</span><b id="setConn">—</b></div>
+      </div>
+      <div class="card help">
+        <h2>Help & Support</h2>
+        <p>Use Accounts to add or manage workers. Use Guild Tools for guild lookup and clan join requests. Live Logs displays server activity generated by the account workers and website actions.</p>
+        <p>Keep this dashboard behind trusted access. Do not expose account credentials or admin endpoints publicly without authentication.</p>
+        <a class="tele" href="https://t.me/+kkpG91DKr6wwNGNl" onclick="return openTelegram(event)" target="_blank" rel="noopener noreferrer">✈ JOIN OFFICIAL TELEGRAM CHANNEL</a>
+      </div>
+    </section>
+
+    <!-- ===== 7 · CODE / CONTROL ===== -->
+    <section class="view" id="v7">
+      <div class="sec"><span>প্রজেক্ট ফাইল</span><span class="cnt" id="fN"></span></div>
+      <div class="flist" id="flist"></div>
+      <div class="card">
+        <div class="fhead"><span class="fname" id="fName">ফাইল বেছে নিন</span><button class="tg" id="fSave">SAVE</button></div>
+        <textarea class="ed" id="fEd" spellcheck="false" placeholder="ফাইল বেছে নিলে এখানে কোড দেখাবে"></textarea>
+        <div class="fmsg" id="fMsg"></div>
+      </div>
+      <div class="card">
+        <h3>টারমাক্স কমান্ড</h3>
+        <p class="warn">সতর্কতা: যে কমান্ড বটের মূল প্রসেস চালায় সেটা আলাদা বট তৈরি করতে পারে। বট বন্ধ রেখে চালানো ভালো।</p>
+        <div class="cmdrow"><input class="inp" id="cmdIn" placeholder="যেমন: ls -la" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="tg on" id="cmdRun">RUN</button></div>
+        <pre class="cmdout" id="cmdOut">আউটপুট এখানে দেখাবে</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="nav" id="nav">
+    <div class="ind" id="ind" hidden></div>
+    <button class="ni on" data-v="0"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>হোম</button>
+    <button class="ni" data-v="1"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2M14 20c.3-2.2 1.8-3.7 3.8-3.7 1.6 0 2.8 1 3.2 2.6"/></svg>স্কোয়াড<span class="badgeN" id="nBadge"></span></button>
+    <button class="ni" data-v="2"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg>অ্যাকাউন্ট</button>
+    <button class="ni" data-v="3"><svg viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6"/></svg>গিল্ড</button>
+    <button class="ni" data-v="4"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>অটো জয়েন</button>
+    <button class="ni" data-v="5"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg>লগ</button>
+    <button class="ni" data-v="6"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>সেটিংস</button>
+    <button class="ni" data-v="7"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg>কোড</button>
+  </nav>
+</div>
+
+<canvas id="jet"></canvas>
+<div class="sheet" id="sheet"><div class="sheet-card"><div id="sbody"></div></div></div>
+<div id="toast"></div>
+
+<script>
+/* ==================== core ==================== */
+var API = (location.protocol.indexOf("http") === 0) ? "" : "http://127.0.0.1:20000";
+var $ = function (id) { return document.getElementById(id); };
+var $$ = function (sel) { return document.querySelectorAll(sel); };
+
+var S = { phase: "idle", guilds: [], accounts: [], lines: [], glory: 0, server_time: 0, cmd: {}, notice: "" };
+var cards = {}, wiz = { step: 0, votes: 4, region: "BD" };
+var lastBots = "", lastGained = null, lastNotice = "", lastLog = "", toastT = null, fails = 0, curView = 0, follow = true;
+var curFile = "", fileDirty = false;
+
+function fmt(n) { return (Number(n) || 0).toLocaleString("en-US"); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function clock(ts) { return ts ? new Date(ts * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—"; }
+function nowSec() { return Math.floor(Date.now() / 1000); }
+
+function tween(el, to) {
+  var from = Number(el.getAttribute("data-v") || 0);
+  if (from === to) return;
+  el.setAttribute("data-v", to);
+  if (el._raf) cancelAnimationFrame(el._raf);
+  var t0 = performance.now(), dur = 900;
+  function step(now) {
+    var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(Math.round(from + (to - from) * e));
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  }
+  el._raf = requestAnimationFrame(step);
+}
+function api(path, body) {
+  return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) })
+    .then(function (r) { return r.json(); })
+    .catch(function () { return { ok: false, msg: "সার্ভারের সাথে যোগাযোগ হচ্ছে না" }; });
+}
+function toast(msg, bad) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.className = (bad ? "bad " : "") + "on";
+  clearTimeout(toastT);
+  toastT = setTimeout(function () { t.className = bad ? "bad" : ""; }, 2600);
+}
+function ripple(btn, e) {
+  var r = btn.getBoundingClientRect(), s = document.createElement("span");
+  s.className = "rip";
+  s.style.left = ((e.clientX || r.left + r.width / 2) - r.left) + "px";
+  s.style.top = ((e.clientY || r.top + r.height / 2) - r.top) + "px";
+  btn.appendChild(s);
+  setTimeout(function () { s.remove(); }, 650);
+}
+
+/* ==================== themes (saved on this device) ==================== */
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  try { localStorage.setItem("ogbot_theme", t); } catch (e) {}
+  $$(".th").forEach(function (el) { el.classList.toggle("on", el.getAttribute("data-t") === t); });
+}
+
+/* ==================== navigation ==================== */
+function showView(n) {
+  var prev = curView;
+  curView = n;
+  $$(".view").forEach(function (v, i) { v.classList.toggle("on", i === n); });
+  $$(".ni").forEach(function (b) { b.classList.toggle("on", Number(b.getAttribute("data-v")) === n); });
+  if (prev !== n) jetFly(prev, n);
+  if (n === 5) loadWebLogs();
+  if (n === 7) loadFiles();
+}
+$$(".ni").forEach(function (b) { b.addEventListener("click", function () { showView(Number(b.getAttribute("data-v"))); }); });
+
+/* ==================== status & tiles ==================== */
+function statusOf(p) {
+  return { idle: ["প্রস্তুত", "#cfd8ff"], creating: ["তৈরি হচ্ছে", "#ffe38a"], online: ["অনলাইন", "var(--ok)"], stopped: ["বন্ধ", "#eba4a4"] }[p] || ["প্রস্তুত", "#cfd8ff"];
+}
+function isOnline(s) { return /ONLINE|MATCH|SEARCH|READY|TEAM|ACTIVE/i.test(String(s)); }
+function isMatch(s) { return /MATCH/i.test(String(s)); }
+function chipClass(s) {
+  s = String(s).toUpperCase();
+  if (/ERROR|FAIL|BAN/.test(s)) return "c-er";
+  if (/CONNECT|CREAT|LOGIN|WAIT|PEND|JOIN|INIT/.test(s)) return "c-wait";
+  if (/ONLINE|MATCH|SEARCH|READY|TEAM|ACTIVE/.test(s)) return "c-ok";
+  if (/PAUS|STOP|OFF/.test(s)) return "c-off";
+  return "c-run";
+}
+function renderStatus(p) {
+  var P = statusOf(p), on = (p === "online" || p === "creating");
+  $("statusline").innerHTML =
+    '<span class="pill" style="color:' + P[1] + '"><i class="pd' + (on ? ' on' : '') + '"></i>' + P[0] + '</span>' +
+    '<span class="pill" style="color:#ffe38a"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>' + fmt(S.glory || 0) + '</span>' +
+    '<span class="pill" style="color:#bfe9ff"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/></svg>' + esc(S.ob || "OB") + '</span>';
+  $("setOb").textContent = S.ob || "—";
+}
+function renderProc(p) {
+  $("procline").hidden = (p !== "creating");
+  $("bGo").classList.toggle("busy", p === "creating");
+}
+
+/* ==================== guild cards ==================== */
+function spark(c, series) {
+  var n = series.length;
+  if (n < 2) { c.sl.setAttribute("d", "M0 15 L300 15"); c.sf.setAttribute("d", ""); return; }
+  var mx = Math.max.apply(null, series), mn = Math.min.apply(null, series), rng = (mx - mn) || 1;
+  var pts = series.map(function (v, i) { return [(i / (n - 1)) * 300, 27 - ((v - mn) / rng) * 24]; });
+  var d = "M" + pts.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" L");
+  c.sl.setAttribute("d", d);
+  c.sf.setAttribute("d", d + " L300 32 L0 32 Z");
+}
+function makeCard(id) {
+  var el = document.createElement("div");
+  el.className = "gcard";
+  el.innerHTML =
+    '<div class="gc-name"></div>' +
+    '<span class="gc-num">0</span>' +
+    '<div class="gc-cap">গেমে যেমন দেখায়</div>' +
+    '<svg class="gc-spark" viewBox="0 0 300 30" preserveAspectRatio="none"><defs><linearGradient id="gf' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--a)" stop-opacity=".5"/><stop offset="1" style="stop-color:var(--a)" stop-opacity="0"/></linearGradient></defs>' +
+    '<path class="sf" fill="url(#gf' + id + ')"/><path class="sl" pathLength="1" fill="none" style="stroke:var(--a)" stroke-width="2" stroke-linecap="round"/></svg>' +
+    '<div class="gc-row"><span>এই সেশনে <b class="gc-gain">+0</b></span><span>সপ্তাহ <b class="gc-wk">0</b></span></div>' +
+    '<div class="gc-foot"><span class="lv gc-live">● অপেক্ষা</span><span class="gc-id"></span><span class="gc-up"></span></div>';
+  $("guilds").appendChild(el);
+  return {
+    el: el, num: el.querySelector(".gc-num"), name: el.querySelector(".gc-name"), tag: el.querySelector(".gc-id"),
+    gain: el.querySelector(".gc-gain"), wk: el.querySelector(".gc-wk"), sl: el.querySelector(".sl"), sf: el.querySelector(".sf"),
+    live: el.querySelector(".gc-live"), up: el.querySelector(".gc-up"), prev: null
+  };
+}
+function renderGuilds(list, now) {
+  var box = $("guilds"), seen = {};
+  $("gN").textContent = list.length ? list.length + " টি গিল্ড" : "";
+  if (!list.length) {
+    if (!box._empty) {
+      Object.keys(cards).forEach(function (k) { cards[k].el.remove(); delete cards[k]; });
+      box.innerHTML = '<div class="empty">কোনো গিল্ড আইডি সেট করা হয়নি। START দিয়ে গিল্ড আইডি দিন।</div>';
+      box._empty = true;
+    }
+    return;
+  }
+  if (box._empty) { box.innerHTML = ""; box._empty = false; }
+  list.forEach(function (g) {
+    seen[g.id] = 1;
+    var c = cards[g.id] || (cards[g.id] = makeCard(g.id));
+    c.name.textContent = g.name || ("গিল্ড " + g.id);
+    c.tag.textContent = g.id;
+    c.wk.textContent = fmt(g.weekly_glory);
+    c.gain.textContent = "+" + fmt(g.gained);
+    tween(c.num, g.total_glory);
+    spark(c, g.series || []);
+    if (!g.updated_at) { c.live.className = "lv off gc-live"; c.live.textContent = "● অপেক্ষা"; }
+    else {
+      var age = now - g.updated_at;
+      if (age <= 25) { c.live.className = "lv gc-live"; c.live.textContent = "● লাইভ"; }
+      else { c.live.className = "lv st gc-live"; c.live.textContent = "● " + age + " সে."; }
+    }
+    c.up.textContent = g.updated_at ? clock(g.updated_at) : "ডেটা আসছে…";
+    if (c.prev !== null && g.gained > c.prev) { c.el.classList.remove("bump"); void c.el.offsetWidth; c.el.classList.add("bump"); }
+    c.prev = g.gained;
+  });
+  Object.keys(cards).forEach(function (k) { if (!seen[k]) { cards[k].el.remove(); delete cards[k]; } });
+}
+
+/* ==================== session hero & tiles ==================== */
+function floater(txt) {
+  var f = document.createElement("span");
+  f.className = "fl"; f.textContent = txt;
+  $("hero").appendChild(f);
+  setTimeout(function () { f.remove(); }, 1300);
+}
+function renderHero() {
+  var total = 0, since = 0;
+  (S.guilds || []).forEach(function (g) {
+    total += g.gained || 0;
+    if (g.started_at && (!since || g.started_at < since)) since = g.started_at;
+  });
+  tween($("ghNum"), total);
+  if (lastGained !== null && total > lastGained) floater("+" + fmt(total - lastGained));
+  lastGained = total;
+  $("ghSince").textContent = since ? "শুরু: " + clock(since) : "শুরু হয়নি";
+  $("setGain").textContent = fmt(total);
+  $("setSince").textContent = since ? clock(since) : "—";
+  var el = $("ghLive");
+  if (fails > 0) { el.className = "lv off"; el.textContent = "● সংযোগ নেই"; }
+  else {
+    var fresh = (S.guilds || []).some(function (g) { return g.updated_at && (S.server_time - g.updated_at) <= 25; });
+    el.className = fresh ? "lv" : "lv st";
+    el.textContent = fresh ? "● লাইভ" : "● অপেক্ষা";
+  }
+  $("setConn").textContent = fails > 0 ? "সংযোগ নেই" : "ঠিক আছে";
+}
+
+/* ==================== squad & bots ==================== */
+function renderSquad(list, p) {
+  var total = list.length;
+  var online = list.filter(function (a) { return isOnline(a.status); }).length;
+  var match = list.filter(function (a) { return isMatch(a.status); }).length;
+  $("tBots").textContent = total;
+  $("tOnline").textContent = online;
+  $("tGlory").textContent = fmt(S.glory || 0);
+  $("tGuilds").textContent = (S.guilds || []).length;
+  $("sqOn").textContent = online + " / " + total;
+  $("sqMatch").textContent = match;
+  $("bN").textContent = total;
+  $("nBadge").textContent = online;
+  $("nBadge").classList.toggle("on", online > 0);
+  var connecting = list.filter(function (a) { return /CONNECT|CREAT|LOGIN|INIT/i.test(String(a.status)); }).length;
+  $("sqNow").textContent = connecting ? "বট সংযুক্ত হচ্ছে (" + connecting + ")" : match ? "ম্যাচ চলছে" : online ? "স্কোয়াড সক্রিয়" : "অপেক্ষা";
+  var c = S.cmd || {};
+  $("sqRegion").textContent = c.region || "—";
+  $("sqVotes").textContent = c.votes === 0 ? "সংরক্ষিত" : (c.votes ? c.votes + " ভোট" : "—");
+  $("sqGuild").textContent = c.guild || "—";
+  $("sqPhase").textContent = statusOf(p)[0];
+  var sig = JSON.stringify(list) + p;
+  if (sig === lastBots) return;
+  lastBots = sig;
+  $("bots").innerHTML = total ? list.map(function (a) {
+    var cl = chipClass(a.status), on = isOnline(a.status);
+    return '<div class="bot"><div class="n">' + esc(a.nick) + '</div><div class="row"><span class="chip ' + cl + '">' + esc(a.status || "—") + '</span><i class="pd pdx' + (on ? " on" : "") + '"></i></div></div>';
+  }).join("") : '<div class="empty">এখনো কোনো বট চালু হয়নি</div>';
+}
+
+/* ==================== logs ==================== */
+function lcls(l) {
+  return /✔|সফল|success|ready|ONLINE/i.test(l) ? "lg-ok" : /✖|error|fail|ban/i.test(l) ? "lg-er" : /▲|warn|WAIT/i.test(l) ? "lg-w" : "lg-m";
+}
+$("follow").onclick = function () { follow = !follow; this.classList.toggle("on", follow); this.textContent = "LIVE " + (follow ? "ON" : "OFF"); };
+
+/* ==================== main render & polling ==================== */
+function render() {
+  var p = S.phase || "idle";
+  renderStatus(p);
+  renderProc(p);
+  if (S.notice !== lastNotice) { lastNotice = S.notice || ""; var n = $("note"); n.hidden = !S.notice; n.textContent = S.notice || ""; }
+  $("procTxt").textContent = p === "creating" ? "অ্যাকাউন্ট তৈরি হচ্ছে…" : "";
+  $("bSt").classList.toggle("live", p === "online");
+  $("bRs").classList.toggle("live", p === "stopped");
+  renderGuilds(S.guilds || [], S.server_time || 0);
+  renderHero();
+  renderSquad(S.accounts || [], p);
+}
+function offline() {
+  fails++;
+  if (fails < 2) return;
+  $("statusline").innerHTML = '<span class="pill" style="color:#eba4a4"><i class="pd"></i>সংযোগ নেই</span>';
+  $("setConn").textContent = "সংযোগ নেই";
+  $("ghLive").className = "lv off";
+  $("ghLive").textContent = "● সংযোগ নেই";
+}
+function poll() {
+  fetch(API + "/api/p/state", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (s) { S = s; fails = 0; render(); })
+    .catch(offline)
+    .then(function () { setTimeout(poll, 1000); });
+}
+
+/* ==================== START wizard (bottom sheet) ==================== */
+function title(M, t) { var d = document.createElement("div"); d.className = "ttl"; d.textContent = t; M.appendChild(d); }
+function opt(M, n, label, hint, fn, anim) {
+  var b = document.createElement("button");
+  b.className = "opt" + (anim ? " " + anim : "");
+  b.innerHTML = "<b>" + n + "</b><span>" + label + "</span><small>" + hint + "</small>";
+  b.onclick = fn;
+  M.appendChild(b);
+}
+function backBtn(M, canBack) {
+  var b = document.createElement("button");
+  b.className = "back";
+  b.textContent = canBack ? "← আগের ধাপে" : "← বাতিল";
+  b.onclick = function () { if (canBack) go(wiz.step - 1); else closeSheet(); };
+  M.appendChild(b);
+}
+function go(step) { wiz.step = step; renderWiz(); }
+function openSheet() { wiz.step = 0; renderWiz(); $("sheet").classList.add("on"); }
+function closeSheet() { $("sheet").classList.remove("on"); }
+
+function renderWiz() {
+  var M = $("sbody");
+  M.innerHTML = "";
+  if (wiz.step === 0) {
+    title(M, "ধাপ ১/৩ · কয়টি ভোট");
+    opt(M, "4", "৪ ভোট", "১ BR স্কোয়াড", function () { wiz.votes = 4; go(1); }, "sl");
+    opt(M, "8", "৮ ভোট", "২ BR স্কোয়াড", function () { wiz.votes = 8; go(1); }, "sr");
+    opt(M, "↺", "আগের অ্যাকাউন্ট", "সেভ করা", function () { submit(0, "BD", ""); });
+    backBtn(M, false);
+  } else if (wiz.step === 1) {
+    title(M, "ধাপ ২/৩ · সার্ভার");
+    opt(M, '<i class="flag">🇧🇩</i>', "বাংলাদেশ", "BD সার্ভার", function () { wiz.region = "BD"; go(2); }, "cty");
+    opt(M, '<i class="flag">🇮🇳</i>', "ইন্ডিয়া", "IND সার্ভার", function () { wiz.region = "IND"; go(2); }, "cty");
+    backBtn(M, true);
+  } else {
+    title(M, "ধাপ ৩/৩ · গিল্ড আইডি");
+    var inp = document.createElement("input");
+    inp.className = "inp"; inp.inputMode = "numeric"; inp.placeholder = "Guild ID (৮–১২ সংখ্যা)";
+    M.appendChild(inp);
+    var paste = document.createElement("button");
+    paste.type = "button"; paste.className = "gv-paste"; paste.textContent = "📋 কপি করা আইডি পেস্ট করুন";
+    paste.onclick = function () {
+      if (!navigator.clipboard || !navigator.clipboard.readText) { toast("পেস্ট করা যাচ্ছে না", true); return; }
+      navigator.clipboard.readText()
+        .then(function (t) { inp.value = (t || "").replace(/\D/g, ""); inp.focus(); })
+        .catch(function () { toast("ক্লিপবোর্ড অনুমতি পাওয়া যায়নি", true); });
+    };
+    M.appendChild(paste);
+    var err = document.createElement("div");
+    err.className = "err";
+    M.appendChild(err);
+    inp.oninput = function () { inp.classList.remove("bad"); err.textContent = ""; };
+    opt(M, "✔", "নিশ্চিত করুন", "Guild ID সহ শুরু", function () {
+      var v = inp.value.trim();
+      if (!/^\d{8,12}$/.test(v)) {
+        inp.classList.remove("bad"); void inp.offsetWidth; inp.classList.add("bad");
+        err.textContent = "⚠ সতর্কতা: শুধু সঠিক গিল্ড আইডি দিন (৮–১২ সংখ্যা)";
+        if (navigator.vibrate) navigator.vibrate(120);
+        return;
+      }
+      submit(wiz.votes, wiz.region, v);
+    });
+    opt(M, "0", "গিল্ড ছাড়া", "Skip", function () { submit(wiz.votes, wiz.region, ""); });
+    backBtn(M, true);
+    setTimeout(function () { inp.focus(); }, 60);
+  }
+}
+
+function startBots(v, r, g) {
+  api("/api/p/start", { votes: v, region: r, guild: g }).then(function (x) {
+    if (x.ok) { closeSheet(); toast(x.msg || "শুরু হচ্ছে..."); }
+    else toast(x.msg || "ব্যর্থ হয়েছে", true);
+  });
+}
+function submit(v, r, g) {
+  if (!g) return startBots(v, r, g);
+  stage(g, function () { startBots(v, r, g); });
+}
+
+/* ==================== premium / theme sheet ==================== */
+function openThemes() {
+  var M = $("sbody");
+  M.innerHTML = "";
+  title(M, "♛ থিম");
+  var p = document.createElement("p");
+  p.className = "prem";
+  p.textContent = "আপনার পছন্দের থিম বেছে নিন। এটা শুধু এই ডিভাইসে সেভ হয়।";
+  M.appendChild(p);
+  var box = document.createElement("div");
+  box.className = "themes";
+  [["bloodmoon", "t-blood", "ব্লাড মুন"], ["royal", "t-royal", "গোল্ড"], ["emerald", "t-emerald", "এমারেল্ড"], ["ocean", "t-ocean", "ওশান"]].forEach(function (t) {
+    var d = document.createElement("div");
+    d.className = "th " + t[1];
+    d.setAttribute("data-t", t[0]);
+    d.innerHTML = "<i></i>" + t[2];
+    d.onclick = function () { setTheme(t[0]); toast("থিম বদলানো হয়েছে"); };
+    box.appendChild(d);
+  });
+  M.appendChild(box);
+  backBtn(M, false);
+  $("sheet").classList.add("on");
+  setTheme(document.documentElement.getAttribute("data-theme") || "bloodmoon");
+}
+
+/* ==================== wiring ==================== */
+["bGo", "bSt", "bRs"].forEach(function (id) { $(id).addEventListener("pointerdown", function (e) { ripple(this, e); }); });
+$("bGo").onclick = openSheet;
+$("bSt").onclick = function () { api("/api/p/stop").then(function (x) { toast(x.msg || "", !x.ok); }); };
+$("bRs").onclick = function () { api("/api/p/restart").then(function (x) { toast(x.msg || "", !x.ok); }); };
+$("sheet").addEventListener("click", function (e) { if (e.target === this) closeSheet(); });
+$$(".th").forEach(function (el) { el.onclick = function () { setTheme(el.getAttribute("data-t")); toast("থিম বদলানো হয়েছে"); }; });
+
+/* ==================== code / control tab ==================== */
+function fmsg(t, bad) { var m = $("fMsg"); m.textContent = t || ""; m.style.color = bad ? "var(--bad)" : "var(--mut)"; }
+function loadFiles() {
+  fetch(API + "/api/p/files", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d.ok) { fmsg(d.msg, true); return; }
+    $("fN").textContent = d.files.length + " টি";
+    $("flist").innerHTML = "";
+    d.files.forEach(function (f) {
+      var b = document.createElement("button");
+      b.textContent = f.name;
+      b.className = f.name === curFile ? "on" : "";
+      b.onclick = function () { openFile(f.name); };
+      $("flist").appendChild(b);
+    });
+  }).catch(function () { fmsg("সার্ভারের সাথে যোগাযোগ হচ্ছে না", true); });
+}
+function openFile(name) {
+  if (fileDirty && !confirm("সেভ না করা পরিবর্তন আছে, বাদ দিয়ে ফাইল খুলবেন?")) return;
+  fetch(API + "/api/p/file?name=" + encodeURIComponent(name), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d.ok) { fmsg(d.msg, true); return; }
+    curFile = d.name;
+    $("fName").textContent = d.name;
+    $("fEd").value = d.text;
+    fileDirty = false;
+    fmsg("");
+    loadFiles();
+  });
+}
+$("fEd").addEventListener("input", function () { fileDirty = true; fmsg("অসংরক্ষিত পরিবর্তন"); });
+$("fSave").onclick = function () {
+  if (!curFile) { fmsg("আগে একটা ফাইল বেছে নিন", true); return; }
+  api("/api/p/file", { name: curFile, text: $("fEd").value }).then(function (x) {
+    fmsg(x.msg || "", !x.ok);
+    if (x.ok) fileDirty = false;
+  });
+};
+function runCmd() {
+  var c = $("cmdIn").value.trim();
+  if (!c) return;
+  $("cmdOut").textContent = "চলছে…";
+  api("/api/p/exec", { cmd: c }).then(function (x) {
+    if (!x.ok) { $("cmdOut").textContent = x.msg || "ব্যর্থ"; return; }
+    $("cmdOut").textContent = (x.out || "(কোনো আউটপুট নেই)") + "\n\n[শেষ কোড: " + x.code + "]";
+    $("cmdOut").scrollTop = $("cmdOut").scrollHeight;
+  });
+}
+$("cmdRun").onclick = runCmd;
+$("cmdIn").addEventListener("keydown", function (e) { if (e.key === "Enter") runCmd(); });
+
+/* ==================== light jet between tabs ==================== */
+var jetCv = $("jet"), jx = jetCv.getContext("2d"), jets = [], jetRaf = 0;
+function jetResize() {
+  var d = Math.min(window.devicePixelRatio || 1, 2);
+  jetCv.width = innerWidth * d; jetCv.height = innerHeight * d;
+  jx.setTransform(d, 0, 0, d, 0, 0);
+}
+window.addEventListener("resize", jetResize);
+jetResize();
+function tabPos(i) {
+  var r = $$(".ni")[i].getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height * 0.3 };
+}
+function jetFly(a, b) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var A = tabPos(a), B = tabPos(b), dist = Math.abs(B.x - A.x);
+  var col = getComputedStyle($("nav")).getPropertyValue("--a").trim() || "#e8b84a";
+  jets.push({ A: A, B: B, H: Math.min(120, 50 + dist * 0.28), col: col, dur: Math.max(700, Math.min(1100, 420 + dist * 0.8)), t0: performance.now(), trail: [], head: null, landed: false, ring: 0, target: b });
+  if (!jetRaf) jetRaf = requestAnimationFrame(jetLoop);
+}
+function jetLoop(now) {
+  jx.clearRect(0, 0, innerWidth, innerHeight);
+  jets = jets.filter(function (j) { return drawJet(j, now); });
+  jetRaf = jets.length ? requestAnimationFrame(jetLoop) : 0;
+}
+function drawJet(j, now) {
+  var c = jx, t = (now - j.t0) / j.dur, alive = false;
+  c.globalCompositeOperation = "lighter";
+  if (t < 1) {
+    var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    var x = j.A.x + (j.B.x - j.A.x) * e;
+    var y = j.A.y + (j.B.y - j.A.y) * e - Math.sin(Math.PI * t) * j.H;
+    j.trail.push({ x: x, y: y });
+    if (j.trail.length > 40) j.trail.shift();
+    j.head = { x: x, y: y };
+    alive = true;
+  } else if (!j.landed) {
+    j.landed = true;
+    j.ring = now;
+    var ic = $$(".ni")[j.target];
+    if (ic) { ic.classList.remove("hit"); void ic.offsetWidth; ic.classList.add("hit"); }
+  }
+  var n = j.trail.length;
+  for (var i = 0; i < n; i++) {
+    var q = j.trail[i], f = (i + 1) / n;
+    c.globalAlpha = f * 0.7; c.fillStyle = j.col;
+    c.beginPath(); c.arc(q.x, q.y, f * 4, 0, 6.283); c.fill();
+  }
+  if (j.landed && n) { j.trail.shift(); alive = true; }
+  if (j.head && t < 1) {
+    var g = c.createRadialGradient(j.head.x, j.head.y, 0, j.head.x, j.head.y, 24);
+    g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, j.col); g.addColorStop(1, "rgba(0,0,0,0)");
+    c.globalAlpha = 1; c.fillStyle = g;
+    c.beginPath(); c.arc(j.head.x, j.head.y, 24, 0, 6.283); c.fill();
+  }
+  if (j.ring) {
+    var rt = (now - j.ring) / 750;
+    if (rt < 1) {
+      alive = true;
+      c.globalAlpha = (1 - rt) * 0.9; c.strokeStyle = j.col; c.lineWidth = 2 * (1 - rt) + 0.4;
+      c.beginPath(); c.arc(j.B.x, j.B.y, 6 + rt * 46, 0, 6.283); c.stroke();
+    }
+  }
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = "source-over";
+  return alive;
+}
+
+/* ==================== guild ID scan (3 s check, then signature) ==================== */
+var TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var timers = [], raf = 0;
+function later(f, ms) { timers.push(setTimeout(f, ms)); }
+function clearAll() { cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; }
+
+function scanChars(chars, lens) {
+  var first = chars[0], last = chars[chars.length - 1], t0 = performance.now();
+  var x0 = first.offsetLeft + first.offsetWidth / 2, x1 = last.offsetLeft + last.offsetWidth / 2;
+  var y = first.offsetTop + first.offsetHeight / 2, glass = lens.firstChild;
+  lens.classList.add("scan");
+  cancelAnimationFrame(raf);
+  (function step(now) {
+    var p = Math.min(1, (now - t0) / 1800), x = x0 + (x1 - x0) * p, i = Math.round(p * (chars.length - 1));
+    lens.style.transform = "translate(" + (x - 29) + "px," + (y - 29) + "px)";
+    glass.textContent = chars[i].textContent;
+    if (!chars[i].classList.contains("bad")) chars[i].classList.add("lit");
+    if (p < 1 && lens.isConnected) raf = requestAnimationFrame(step);
+  })(t0);
+}
+
+function stage(id, done) {
+  clearAll();
+  var M = $("sbody");
+  M.innerHTML = "";
+  title(M, "যাচাই · গিল্ড আইডি");
+  var g = document.createElement("div");
+  g.className = "gv";
+  g.innerHTML =
+    '<div class="gv-tv"><div class="gv-screen">' +
+      '<div class="gv-lbl">GUILD ID</div>' +
+      '<div class="gv-id"><div class="gv-lens"><b></b></div></div>' +
+      '<div class="gv-prog"><i></i></div>' +
+      '<div class="gv-st"></div>' +
+      '<div class="gv-tick">' + TICK + '</div>' +
+      '<div class="gv-name"><span>OG BOT</span></div>' +
+    '</div></div>' +
+    '<div class="gv-err"></div>' +
+    '<button class="gv-sign" type="button"><span>নিশ্চিত করুন</span></button>' +
+    '<div class="gv-row"><button class="gv-replay" type="button">↻ রিপ্লে</button><button class="gv-back" type="button">← আগের ধাপে</button></div>';
+  M.appendChild(g);
+
+  var q = function (s) { return g.querySelector(s); };
+  var tv = q(".gv-tv"), idBox = q(".gv-id"), lens = q(".gv-lens"), prog = q(".gv-prog"),
+      st = q(".gv-st"), tick = q(".gv-tick"), name = q(".gv-name"), sign = q(".gv-sign"),
+      err = q(".gv-err"), replay = q(".gv-replay"), back = q(".gv-back");
+  var chars = [], verdict = null, verdictMsg = "";
+
+  String(id).split("").forEach(function (c) {
+    var s = document.createElement("span");
+    s.className = "gv-ch"; s.textContent = c;
+    idBox.insertBefore(s, lens);
+    chars.push(s);
+  });
+
+  function check() {
+    verdict = null; verdictMsg = "";
+    fetch(API + "/api/p/check_guild", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ guild: String(id) }) })
+      .then(function (r) { return r.json(); })
+      .then(function (x) { verdict = !!x.ok; verdictMsg = x.msg || ""; })
+      .catch(function () { verdict = false; verdictMsg = "সার্ভারের সাথে যোগাযোগ হচ্ছে না"; });
+  }
+  function result() {
+    if (verdict === null) { later(result, 150); return; }
+    if (verdict) {
+      st.textContent = "যাচাই সম্পন্ন"; st.classList.add("ok"); tick.classList.add("on");
+      later(function () { name.classList.add("on"); }, 250);
+      later(function () { sign.classList.add("on"); }, 1300);
+    } else {
+      chars.forEach(function (s) { s.classList.remove("lit"); s.classList.add("bad"); });
+      lens.classList.add("bad"); tv.classList.add("bad");
+      st.textContent = "আইডি যাচাই ব্যর্থ"; st.classList.add("fail");
+      err.textContent = "⚠ " + (verdictMsg || "গিল্ড আইডি সঠিক নয়");
+      err.classList.add("on");
+    }
+  }
+  function play() {
+    clearAll();
+    check();
+    chars.forEach(function (s) { s.classList.remove("in", "lit", "bad"); });
+    tick.classList.remove("on"); name.classList.remove("on"); sign.classList.remove("on");
+    lens.classList.remove("scan", "bad"); tv.classList.remove("bad");
+    err.classList.remove("on"); err.textContent = "";
+    st.classList.remove("ok", "fail");
+    st.textContent = "কানেকশন যাচাই হচ্ছে… ৩ সেকেন্ড";
+    prog.classList.remove("run"); void prog.offsetWidth; prog.classList.add("run");
+    tv.classList.remove("on"); void tv.offsetWidth; tv.classList.add("on");
+    chars.forEach(function (s, i) { later(function () { s.classList.add("in"); }, 150 + i * 70); });
+    later(function () { st.textContent = "ID স্ক্যান করা হচ্ছে…"; scanChars(chars, lens); }, 3000);
+    later(result, 4900);
+  }
+
+  replay.onclick = function () { replay.classList.remove("spin"); void replay.offsetWidth; replay.classList.add("spin"); play(); };
+  back.onclick = function () { clearAll(); go(2); };
+  sign.onclick = function () {
+    if (!sign.classList.contains("on") || sign.classList.contains("go")) return;
+    sign.classList.add("go");
+    st.textContent = "গিল্ড বোর্ড খোলা হচ্ছে…";
+    g.classList.add("out");
+    later(function () {
+      var gb = $("guilds");
+      gb.classList.remove("flash"); void gb.offsetWidth; gb.classList.add("flash");
+      done();
+    }, 480);
+  };
+  play();
+}
+
+/* new guild cards enter as a board with a short stagger */
+new MutationObserver(function (ms) {
+  ms.forEach(function (m) {
+    Array.prototype.forEach.call(m.addedNodes, function (n, i) {
+      if (n.classList && n.classList.contains("gcard")) { n.style.animationDelay = (i * 0.09) + "s"; n.classList.add("gc-in"); }
+    });
+  });
+}).observe($("guilds"), { childList: true });
+
+/* ==================== language (sheet + live text translation) ==================== */
+var L=[["bn","🇧🇩","বাংলা"],["en","🇺🇸","English"],["hi","🇮🇳","हिन्दी"],["ur","🇵🇰","اردو"],["ar","🇸🇦","العربية"],["id","🇮🇩","Indonesia"],["vi","🇻🇳","Tiếng Việt"],["th","🇹🇭","ไทย"],["pt","🇧🇷","Português"],["es","🇪🇸","Español"]];
+/* bn|en|hi|ur|ar|id|vi|th|pt|es */
+var D=`এই সেশনে মোট গ্লোরি|Total glory this session|इस सत्र की कुल ग्लोरी|اس سیشن کی کل گلوری|إجمالي المجد بالجلسة|Total glory sesi ini|Tổng vinh quang phiên này|กลอรี่รวมรอบนี้|Glória total da sessão|Gloria total de la sesión
+মোট সেশন গ্লোরি|Session glory|सत्र ग्लोरी|سیشن گلوری|مجد الجلسة|Glory sesi|Vinh quang phiên|กลอรี่รอบนี้|Glória da sessão|Gloria de sesión
+গ্লোরি|Glory|ग्लोरी|گلوری|المجد|Glory|Vinh quang|กลอรี่|Glória|Gloria
+অনলাইন বট|Online bots|ऑनलाइन बॉट|آن لائن بوٹ|البوتات المتصلة|Bot online|Bot trực tuyến|บอทออนไลน์|Bots online|Bots en línea
+অনলাইন|Online|ऑनलाइन|آن لائن|متصل|Online|Trực tuyến|ออนไลน์|Online|En línea
+মোট বট|Total bots|कुल बॉट|کل بوٹ|كل البوتات|Total bot|Tổng bot|บอททั้งหมด|Total de bots|Bots totales
+গিল্ড আইডি সঠিক নয়|invalid guild ID|गलत गिल्ड ID|غلط گلڈ آئی ڈی|معرّف النقابة غير صحيح|ID guild salah|ID bang hội sai|ไอดีกิลด์ผิด|ID de guilda inválido|ID de gremio no válido
+গিল্ড আইডি|Guild ID|गिल्ड ID|گلڈ آئی ڈی|معرّف النقابة|ID Guild|ID bang hội|ไอดีกิลด์|ID da guilda|ID del gremio
+গিল্ড বোর্ড খোলা হচ্ছে…|Opening guild board…|गिल्ड बोर्ड खुल रहा है…|گلڈ بورڈ کھل رہا ہے…|جارٍ فتح لوحة النقابة…|Membuka papan guild…|Đang mở bảng bang hội…|กำลังเปิดบอร์ดกิลด์…|Abrindo painel…|Abriendo panel…
+গিল্ড ছাড়া|Without guild|बिना गिल्ड|گلڈ کے بغیر|بدون نقابة|Tanpa guild|Không bang hội|ไม่มีกิลด์|Sem guilda|Sin gremio
+গিল্ড|Guild|गिल्ड|گلڈ|النقابة|Guild|Bang hội|กิลด์|Guilda|Gremio
+শুরু হয়নি|Not started|शुरू नहीं हुआ|شروع نہیں ہوا|لم يبدأ|Belum mulai|Chưa bắt đầu|ยังไม่เริ่ม|Não iniciado|Sin iniciar
+শুরু হচ্ছে|Starting|शुरू हो रहा है|شروع ہو رہا ہے|جارٍ البدء|Memulai|Đang bắt đầu|กำลังเริ่ม|Iniciando|Iniciando
+শুরু|Start|शुरू|شروع|ابدأ|Mulai|Bắt đầu|เริ่ม|Iniciar|Iniciar
+বন্ধ|Stop|बंद|بند|إيقاف|Stop|Dừng|หยุด|Parar|Detener
+আবার|Restart|दोबारा|دوبارہ|إعادة|Ulang|Chạy lại|เริ่มใหม่|Reiniciar|Reiniciar
+অপেক্ষা|Waiting|प्रतीक्षा|انتظار|انتظار|Menunggu|Đang chờ|รอ|Aguardando|Esperando
+লাইভ লগ|Live log|लाइव लॉग|لائیو لاگ|السجل المباشر|Log langsung|Nhật ký trực tiếp|บันทึกสด|Log ao vivo|Registro en vivo
+লাইভ|Live|लाइव|لائیو|مباشر|Live|Trực tiếp|สด|Ao vivo|En vivo
+সংযোগ নেই|No connection|कनेक्शन नहीं|کنکشن نہیں|لا يوجد اتصال|Tidak terhubung|Mất kết nối|ไม่มีการเชื่อมต่อ|Sem conexão|Sin conexión
+সংযোগ|Connection|कनेक्शन|کنکشن|الاتصال|Koneksi|Kết nối|การเชื่อมต่อ|Conexão|Conexión
+ঠিক আছে|OK|ठीक है|ٹھیک ہے|جيد|OK|Ổn|ปกติ|OK|OK
+প্রস্তুত|Ready|तैयार|تیار|جاهز|Siap|Sẵn sàng|พร้อม|Pronto|Listo
+কোনো গিল্ড আইডি সেট করা হয়নি। START দিয়ে গিল্ড আইডি দিন।|No guild ID set. Press Start to add one.|कोई गिल्ड ID नहीं। Start दबाकर जोड़ें।|کوئی گلڈ آئی ڈی نہیں۔ Start دبائیں۔|لا يوجد معرّف نقابة. اضغط ابدأ.|Belum ada ID guild. Tekan Mulai.|Chưa có ID. Nhấn Bắt đầu.|ยังไม่มีไอดีกิลด์ กดเริ่ม|Sem ID. Toque em Iniciar.|Sin ID. Pulsa Iniciar.
+টিম কন্ট্রোল|Team control|टीम कंट्रोल|ٹیم کنٹرول|التحكم بالفريق|Kontrol tim|Điều khiển đội|ควบคุมทีม|Controle da equipe|Control de equipo
+সার্ভার|Server|सर्वर|سرور|الخادم|Server|Máy chủ|เซิร์ฟเวอร์|Servidor|Servidor
+ভোট|Votes|वोट|ووٹ|أصوات|Vote|Phiếu|โหวต|Votos|Votos
+অবস্থা|Status|स्थिति|حالت|الحالة|Status|Trạng thái|สถานะ|Status|Estado
+স্কোয়াড অ্যাক্টিভিটি|Squad activity|स्क्वाड गतिविधि|اسکواڈ سرگرمی|نشاط الفريق|Aktivitas squad|Hoạt động đội|กิจกรรมทีม|Atividade do squad|Actividad del escuadrón
+স্কোয়াড|Squad|स्क्वाड|اسکواڈ|الفريق|Squad|Đội|ทีม|Squad|Escuadrón
+এখন|Now|अभी|ابھی|الآن|Sekarang|Hiện tại|ตอนนี้|Agora|Ahora
+ম্যাচে আছে|In match|मैच में|میچ میں|في مباراة|Dalam match|Trong trận|ในแมตช์|Em partida|En partida
+বট লাইভ স্ট্যাটাস|Bot live status|बॉट लाइव स्थिति|بوٹ لائیو اسٹیٹس|حالة البوت المباشرة|Status bot|Trạng thái bot|สถานะบอท|Status dos bots|Estado de bots
+এখনো কোনো বট চালু হয়নি|No bots running yet|अभी कोई बॉट चालू नहीं|ابھی کوئی بوٹ نہیں|لا توجد بوتات بعد|Belum ada bot|Chưa có bot|ยังไม่มีบอท|Nenhum bot ainda|Aún no hay bots
+হোম|Home|होम|ہوم|الرئيسية|Beranda|Trang chủ|หน้าแรก|Início|Inicio
+লগ|Logs|लॉग|لاگ|السجل|Log|Nhật ký|บันทึก|Logs|Registros
+সেটিংস|Settings|सेटिंग्स|سیٹنگز|الإعدادات|Setelan|Cài đặt|ตั้งค่า|Ajustes|Ajustes
+কোড|Code|कोड|کوڈ|الكود|Kode|Mã|โค้ด|Código|Código
+থিম|Theme|थीम|تھیم|السمة|Tema|Giao diện|ธีม|Tema|Tema
+সিস্টেম|System|सिस्टम|سسٹم|النظام|Sistem|Hệ thống|ระบบ|Sistema|Sistema
+ওবি ভার্সন|OB version|OB वर्शन|OB ورژن|إصدار OB|Versi OB|Bản OB|เวอร์ชัน OB|Versão OB|Versión OB
+প্রজেক্ট ফাইল|Project files|प्रोजेक्ट फ़ाइलें|پروجیکٹ فائلیں|ملفات المشروع|File proyek|Tệp dự án|ไฟล์โปรเจกต์|Arquivos|Archivos
+ফাইল বেছে নিন|Choose a file|फ़ाइल चुनें|فائل منتخب کریں|اختر ملفًا|Pilih file|Chọn tệp|เลือกไฟล์|Escolha um arquivo|Elige un archivo
+টারমাক্স কমান্ড|Termux command|Termux कमांड|Termux کمانڈ|أمر Termux|Perintah Termux|Lệnh Termux|คำสั่ง Termux|Comando Termux|Comando Termux
+আউটপুট এখানে দেখাবে|Output appears here|आउटपुट यहाँ दिखेगा|آؤٹ پٹ یہاں|تظهر النتيجة هنا|Output di sini|Kết quả hiện ở đây|ผลลัพธ์แสดงที่นี่|A saída aparece aqui|La salida aparece aquí
+ধাপ|Step|चरण|مرحلہ|الخطوة|Langkah|Bước|ขั้นที่|Passo|Paso
+কয়টি|How many|कितने|کتنے|عدد ال|Jumlah|Số|จำนวน|Quantos|Cuántos
+আগের অ্যাকাউন্ট|Previous accounts|पिछले अकाउंट|پچھلے اکاؤنٹ|الحسابات السابقة|Akun lama|Tài khoản cũ|บัญชีเดิม|Contas anteriores|Cuentas anteriores
+বাংলাদেশ|Bangladesh|बांग्लादेश|بنگلہ دیش|بنغلاديش|Bangladesh|Bangladesh|บังกลาเทศ|Bangladesh|Bangladés
+ইন্ডিয়া|India|भारत|بھارت|الهند|India|Ấn Độ|อินเดีย|Índia|India
+আগের ধাপে|Back|पीछे|واپس|رجوع|Kembali|Quay lại|ย้อนกลับ|Voltar|Atrás
+বাতিল|Cancel|रद्द करें|منسوخ|إلغاء|Batal|Hủy|ยกเลิก|Cancelar|Cancelar
+নিশ্চিত করুন|Confirm|पुष्टि करें|تصدیق کریں|تأكيد|Konfirmasi|Xác nhận|ยืนยัน|Confirmar|Confirmar
+যাচাই সম্পন্ন|Verified|सत्यापित|تصدیق مکمل|تم التحقق|Terverifikasi|Đã xác minh|ยืนยันแล้ว|Verificado|Verificado
+আইডি যাচাই ব্যর্থ|ID check failed|ID जाँच विफल|آئی ڈی تصدیق ناکام|فشل التحقق|Verifikasi gagal|Xác minh thất bại|ตรวจสอบไม่ผ่าน|Falha na verificação|Verificación fallida
+ID স্ক্যান করা হচ্ছে…|Scanning ID…|ID स्कैन हो रही है…|آئی ڈی اسکین…|جارٍ مسح المعرّف…|Memindai ID…|Đang quét ID…|กำลังสแกนไอดี…|Escaneando ID…|Escaneando ID…
+কানেকশন যাচাই হচ্ছে… ৩ সেকেন্ড|Checking connection… 3 s|कनेक्शन जाँच… 3 से.|کنکشن چیک… 3 سیکنڈ|فحص الاتصال… 3 ث|Cek koneksi… 3 dtk|Đang kiểm tra… 3 giây|กำลังตรวจสอบ… 3 วิ|Verificando… 3 s|Comprobando… 3 s
+⚠ সতর্কতা: শুধু সঠিক গিল্ড আইডি দিন (৮–১২ সংখ্যা)|⚠ Warning: enter a valid guild ID (8–12 digits)|⚠ चेतावनी: सही गिल्ड ID डालें (8–12 अंक)|⚠ انتباہ: درست گلڈ آئی ڈی دیں (8–12)|⚠ تحذير: أدخل معرّف نقابة صحيح (8–12 رقمًا)|⚠ Masukkan ID guild valid (8–12 angka)|⚠ Nhập ID hợp lệ (8–12 số)|⚠ ใส่ไอดีกิลด์ให้ถูก (8–12 หลัก)|⚠ Digite um ID válido (8–12 dígitos)|⚠ Introduce un ID válido (8–12 dígitos)`
+.split("\n").map(function(r){return r.split("|")}).sort(function(a,b){return b[0].length-a[0].length});
+var cur = "bn", seen = new WeakMap(), SKIP = "#term,#cmdOut,.gc-name,.bot .n,.flist,textarea,script,style,.lang,.gc-id,input";
+function tr(t) {
+  var k = L.findIndex(function (l) { return l[0] === cur; });
+  if (k < 1) return t;
+  D.forEach(function (r) { if (t.indexOf(r[0]) > -1) t = t.split(r[0]).join(r[k]); });
+  return t;
+}
+function one(o, key, val, set) {
+  var m = seen.get(o) || {}, e = m[key];
+  if (!e || e.out !== val) e = { src: val };
+  e.out = tr(e.src);
+  m[key] = e; seen.set(o, m);
+  if (e.out !== val) set(e.out);
+}
+function translateNode(n) {
+  if (n.nodeType === 3) {
+    var p = n.parentElement;
+    if (p && !p.closest(SKIP)) one(n, "t", n.data, function (v) { n.data = v; });
+  } else if (n.nodeType === 1) {
+    if (n.placeholder) one(n, "p", n.placeholder, function (v) { n.placeholder = v; });
+    n.childNodes.forEach(translateNode);
+  }
+}
+new MutationObserver(function (ms) {
+  ms.forEach(function (m) {
+    if (m.type === "childList") m.addedNodes.forEach(translateNode);
+    else if (m.type === "characterData") translateNode(m.target);
+  });
+}).observe(document.body, { subtree: true, childList: true, characterData: true });
+function setLang(c) {
+  cur = c;
+  var h = document.documentElement;
+  h.lang = c;
+  h.dir = (c === "ar" || c === "ur") ? "rtl" : "ltr";
+  try { localStorage.setItem("ogbot_lang", c); } catch (e) {}
+  translateNode(document.body);
+}
+$("langBtn").onclick = function () {
+  var M = $("sbody");
+  M.innerHTML = "";
+  title(M, "🌐 Language");
+  var box = document.createElement("div");
+  box.className = "lang";
+  L.forEach(function (l, i) {
+    var b = document.createElement("button");
+    b.className = "opt" + (l[0] === cur ? " sel" : "");
+    b.style.animationDelay = (i * 0.05) + "s";
+    b.innerHTML = '<i class="flag">' + l[1] + '</i><span>' + l[2] + '</span>';
+    b.onclick = function () { setLang(l[0]); closeSheet(); };
+    box.appendChild(b);
+  });
+  M.appendChild(box);
+  backBtn(M, false);
+  $("sheet").classList.add("on");
+};
+
+/* ==================== web sections: overview, accounts, guild, auto join, logs, help ==================== */
+function wapi(path, method, data) {
+  return fetch(API + path, { method: method || "GET", headers: { "Content-Type": "application/json" }, body: data ? JSON.stringify(data) : undefined })
+    .then(function (r) {
+      return r.json().catch(function () { return { error: "Invalid server response" }; }).then(function (j) {
+        if (!r.ok) throw Error(j.error || j.message || r.statusText);
+        return j;
+      });
+    });
+}
+function duration(s) {
+  s = Number(s) || 0;
+  var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return (d ? d + "d " : "") + h + "h " + m + "m";
+}
+function pick(obj, keys, fallback) {
+  fallback = (fallback === undefined) ? "—" : fallback;
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    if (obj && obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
+  }
+  return fallback;
+}
+
+/* ---- overview (Home) + account table ---- */
+function loadStats() {
+  return wapi("/api/stats").then(function (s) {
+    $("ov_accounts").textContent = fmt(s.total_accounts);
+    $("ov_matches").textContent = fmt(s.total_matches_started);
+    $("ov_exp").textContent = fmt(s.total_gained_exp);
+    $("ov_exph").textContent = fmt(s.exp_per_hour);
+    $("ov_active").textContent = fmt(s.total_active_matches);
+    $("ov_total_matches").textContent = fmt(s.total_matches);
+    $("ov_uptime").textContent = duration(s.uptime);
+    $("ov_running").textContent = (s.accounts || []).filter(function (a) { return !a.is_paused; }).length;
+    renderAccounts(s.accounts || []);
+  }).catch(function (e) {
+    $("account_rows").innerHTML = '<tr><td colspan="6">' + esc(e.message) + '</td></tr>';
+  });
+}
+function renderAccounts(list) {
+  $("account_rows").innerHTML = list.length
+    ? list.map(function (a) {
+        var uid = String(a.uid || a.account_id || "");
+        var paused = !!a.is_paused;
+        return '<tr><td>' + esc(uid) + '</td><td>' + esc(a.nickname || "—") + '</td><td>' + esc(a.level == null ? "—" : a.level) +
+          '</td><td>' + fmt(a.gained_exp) + '</td><td><span class="stt ' + (paused ? "paused" : "") + '">' + (paused ? "Paused" : "Running") + '</span></td>' +
+          '<td><div class="acts">' +
+          '<button class="bw sm ghost" data-acc="pause" data-uid="' + esc(uid) + '">' + (paused ? "Resume" : "Pause") + '</button>' +
+          '<button class="bw sm ghost" data-acc="refresh" data-uid="' + esc(uid) + '">Refresh</button>' +
+          '<button class="bw sm ghost" data-acc="restart" data-uid="' + esc(uid) + '">Restart</button>' +
+          '<button class="bw sm danger" data-acc="delete" data-uid="' + esc(uid) + '">Delete</button>' +
+          '</div></td></tr>';
+      }).join("")
+    : '<tr><td colspan="6">No accounts loaded.</td></tr>';
+}
+function accountAction(kind, uid) {
+  if (kind === "delete" && !confirm("Delete account " + uid + "?")) return;
+  var map = { pause: "/api/account/pause", refresh: "/api/account/refresh", restart: "/api/account/restart", delete: "/api/account/delete" };
+  wapi(map[kind], "POST", { uid: uid }).then(function () {
+    toast(kind === "refresh" ? "Refresh requested" : kind === "restart" ? "Restart requested" : "Done");
+    loadStats();
+  }).catch(function (e) { toast(e.message, true); });
+}
+$("account_rows").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-acc]");
+  if (b) accountAction(b.getAttribute("data-acc"), b.getAttribute("data-uid"));
+});
+$("pauseAll").onclick = function () {
+  wapi("/api/account/pause_all", "POST", {}).then(function () { loadStats(); }).catch(function (e) { toast(e.message, true); });
+};
+$("reloadAcc").onclick = loadStats;
+$("refreshAll").onclick = refreshAll;
+$("refreshAll2").onclick = refreshAll;
+function refreshAll() { loadStats(); loadWebLogs(); poll(); toast("Refreshed"); }
+$("addAcc").onclick = function () {
+  wapi("/api/account/add", "POST", { uid: $("new_uid").value.trim(), password: $("new_password").value })
+    .then(function (j) {
+      if (j.status !== "ok") throw Error(j.error || "Could not add account");
+      $("account_result").textContent = j.message || "Account added.";
+      $("new_uid").value = $("new_password").value = "";
+      loadStats();
+    }).catch(function (e) { $("account_result").textContent = e.message; });
+};
+$("addTok").onclick = function () {
+  wapi("/api/account/add", "POST", { token: $("new_token").value.trim() })
+    .then(function (j) {
+      if (j.status !== "ok") throw Error(j.error || "Could not add token");
+      $("account_result").textContent = j.message || "Token added.";
+      $("new_token").value = "";
+      loadStats();
+    }).catch(function (e) { $("account_result").textContent = e.message; });
+};
+
+/* ---- guild tools ---- */
+function renderGuild(g, live) {
+  g = g || {}; live = live || {};
+  var name = pick(live, ["name"], pick(g, ["guild_name", "GuildName", "clan_name", "special_code"], "Guild Dashboard"));
+  $("guild_name_top").textContent = name;
+  $("guild_identity").textContent = "ID: " + pick(g, ["guild_id", "GuildID"], pick(live, ["guild_id"])) +
+    " • Region: " + pick(g, ["region", "GuildRegion"], pick(live, ["region"])) +
+    " • Level: " + pick(live, ["level"], pick(g, ["guild_level", "GuildLevel"]));
+  $("guild_glory").textContent = fmt(pick(live, ["glory", "xp", "Total guild xp"], pick(g, ["glory", "GuildGlory", "GuildExp", "TotalGuildExp"], 0)));
+  $("guild_bot_glory").textContent = fmt(pick(live, ["gained_total"], 0));
+  var need = pick(g, ["remaining_to_next_level", "RemainingToNextLevel", "NextLevelRemaining", "next_level_remaining"], null);
+  if (need === null) {
+    var target = pick(g, ["next_level_glory", "NextLevelGlory", "NextLevelExp", "next_level_exp", "NextGuildExp"], null);
+    var cur = pick(live, ["glory", "xp"], null);
+    need = (target !== null && cur !== null) ? Math.max(0, Number(target) - Number(cur)) : null;
+  }
+  $("guild_next_glory").textContent = need === null ? "API N/A" : fmt(need);
+  var members = live.members || [];
+  $("guild_members_count").textContent = fmt(pick(live, ["total_members"], pick(g, ["current_members", "CurrentMembers", "MemberNum", "MemberCount"], members.length)));
+  $("guild_live_status").textContent = live.ok ? "● LIVE" : "● " + (live.error ? "OFFLINE" : "WAITING");
+  $("guild_live_status").style.color = live.ok ? "#7ef0c4" : "#fde08a";
+  $("guild_member_rows").innerHTML = members.length
+    ? members.map(function (m) {
+        return "<tr><td>" + esc(m.uid) + "</td><td>" + esc(m.name) + "</td><td>" + esc(m.level == null ? "—" : m.level) +
+          "</td><td>" + esc(m.is_leader ? "Leader" : (m.role == null ? "—" : m.role)) + "</td><td>" + fmt(m.score) +
+          "</td><td>" + esc(m.our_status || (m.is_ours ? "Our Account" : "Member")) + "</td></tr>";
+      }).join("")
+    : '<tr><td colspan="6">Member list will appear after live guild data is available.</td></tr>';
+}
+$("guildPreview").onclick = function () {
+  var id = $("guild_id").value.trim(), region = $("guild_region").value;
+  if (!id) { $("guild_result").textContent = "Guild ID required"; return; }
+  wapi("/api/guildinfo?guild_id=" + encodeURIComponent(id) + "&region=" + region)
+    .then(function (j) {
+      renderGuild(j, {});
+      $("guild_result").textContent = "Guild preview loaded. Press Start Guild + Auto Join to save this guild, send requests from accounts.json, and begin glory tracking.";
+    }).catch(function (e) { $("guild_result").textContent = e.message; });
+};
+$("startGuild").onclick = function () {
+  var gid = $("guild_id").value.trim(), region = $("guild_region").value;
+  if (!gid) { $("guild_result").textContent = "Guild ID required"; return; }
+  $("guild_result").textContent = "Starting: loading guild, sending account join requests, then starting glory tracking…";
+  wapi("/api/setup", "POST", { guild_id: gid, region: region })
+    .then(function (j) {
+      $("guild_result").textContent = j.message || "Guild automation started. Watch Live Logs for per-account results.";
+      showView(5);
+    }).catch(function (e) { $("guild_result").textContent = e.message; });
+};
+$("refreshGuild").onclick = function () {
+  var id = $("guild_id").value.trim(), region = $("guild_region").value;
+  var q = id ? "?guild_id=" + encodeURIComponent(id) + "&region=" + region : "";
+  wapi("/api/guild/refresh" + q)
+    .then(function (j) {
+      renderGuild(j.guild || {}, j.guild_live || {});
+      $("guild_result").textContent = "Guild data refreshed.";
+    }).catch(function (e) { $("guild_result").textContent = e.message; });
+};
+
+/* ---- auto guild join + clan join ---- */
+$("submitJoin").onclick = async function () {
+  var out = $("join_result");
+  try {
+    var content = $("join_text").value.trim();
+    var f = $("join_file").files[0];
+    if (f) content = await f.text();
+    if (!content) throw Error("Upload a TXT file or paste account lines");
+    var lines = content.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x && x.charAt(0) !== "#"; });
+    var ok = 0, fail = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i], p = line.split(":");
+      if (p.length < 2 || !p[0] || !p.slice(1).join(":")) { fail.push(line + ": invalid format"); continue; }
+      try {
+        var r = await wapi("/api/account/add", "POST", { uid: p[0].trim(), password: p.slice(1).join(":").trim() });
+        if (r.status !== "ok") throw Error(r.error || "Rejected");
+        ok++;
+      } catch (e) { fail.push(p[0] + ": " + e.message); }
+    }
+    out.textContent = "Accounts added: " + ok + "/" + lines.length + "\nTarget Guild: " + ($("join_guild").value.trim() || "Not set") +
+      "\n" + fail.join("\n") + "\n\nOnce joined, the server confirms each request in Live Logs.";
+    loadStats();
+  } catch (e) { out.textContent = e.message; }
+};
+$("clanJoin").onclick = function () {
+  var id = $("clan_id").value.trim();
+  if (!id) { $("clan_result").textContent = "Clan ID required"; return; }
+  $("clan_result").textContent = "Sending requests…";
+  wapi("/api/clanjoin", "POST", { clan_id: id })
+    .then(function (j) { $("clan_result").textContent = JSON.stringify(j, null, 2); loadWebLogs(); })
+    .catch(function (e) { $("clan_result").textContent = e.message; });
+};
+
+/* ---- live logs (web) ---- */
+var LOG_CLS = { success: "success", warning: "warning", error: "error" };
+function loadWebLogs() {
+  return wapi("/api/logs").then(function (j) {
+    var box = $("logs_box"), near = box.scrollTop + box.clientHeight >= box.scrollHeight - 40;
+    box.innerHTML = (j.logs || []).map(function (x) {
+      var lvl = LOG_CLS[String(x.level || "").toLowerCase()] || "";
+      return '<div class="' + lvl + '">' + esc("[" + (x.time || "") + "] " + (x.message || "")) + "</div>";
+    }).join("") || "No logs yet.";
+    if (follow && near) box.scrollTop = box.scrollHeight;
+  }).catch(function (e) { $("logs_box").textContent = e.message; });
+}
+$("clearLog").onclick = function () {
+  wapi("/api/logs/clear", "POST", {}).then(function () { loadWebLogs(); }).catch(function (e) { toast(e.message, true); });
+};
+
+/* ---- help: Telegram deep link (copied from the web page) ---- */
+function openTelegram(e) {
+  e.preventDefault();
+  var web = "https://t.me/+kkpG91DKr6wwNGNl";
+  var app = "tg://join?invite=kkpG91DKr6wwNGNl";
+  var switched = false;
+  var onHide = function () { if (document.hidden) switched = true; };
+  document.addEventListener("visibilitychange", onHide);
+  window.location.href = app;
+  setTimeout(function () {
+    document.removeEventListener("visibilitychange", onHide);
+    if (!switched) window.open(web, "_blank", "noopener");
+  }, 1500);
+  return false;
+}
+
+/* ---- quick-action buttons on Home ---- */
+$$("[data-go]").forEach(function (b) {
+  b.addEventListener("click", function () { showView(Number(b.getAttribute("data-go"))); });
+});
+
+/* ---- refresh timers (web intervals: stats 3 s, logs 2 s) ---- */
+setInterval(loadStats, 3000);
+setInterval(function () { if (curView === 5) loadWebLogs(); }, 2000);
+
+/* ==================== start ==================== */
+(function init() {
+  var t = "bloodmoon";
+  try { t = localStorage.getItem("ogbot_theme") || "bloodmoon"; } catch (e) {}
+  setTheme(t);
+  var lg = "bn";
+  try { lg = localStorage.getItem("ogbot_lang") || "bn"; } catch (e) {}
+  setLang(lg);
+  $("ind") && $("ind").remove();
+  showView(0);
+  poll();
+  loadStats();
+  loadWebLogs();
+  $("langBtn2").onclick = function () { $("langBtn").click(); };
+})();
+</script>
+</body>
+</html>

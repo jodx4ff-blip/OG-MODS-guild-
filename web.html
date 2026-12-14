@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050405">
+<title>OG BOT · Control Center</title>
+<link rel="icon" type="image/jpeg" href="/assets/og-logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ===== OG BOT · Control Center — palette taken from the logo ===== */
+:root{
+  --bg:#050405;--bg2:#0b0708;--card:#120b0d;--card2:#1a0f12;
+  --line:#2e1417;--line2:#4a1d23;
+  --txt:#f7f3f3;--mut:#b9abad;--faint:#7d6f72;
+  --red:#ff1a24;--red2:#9e0009;--red-soft:rgba(255,26,36,.14);--red-line:rgba(255,26,36,.45);
+  --ok:#34d399;--wait:#fbbf24;--bad:#ff5a64;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--txt);font-family:"Hind Siliguri","Inter",system-ui,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(900px 520px at 50% -8%,rgba(255,26,36,.22),transparent 60%),
+  radial-gradient(700px 500px at 100% 110%,rgba(158,0,9,.18),transparent 60%)}
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:28px 18px 60px}
+
+/* ----- header with the logo ----- */
+.hero{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px;padding:22px 24px;border-radius:24px;background:linear-gradient(150deg,var(--card2),var(--card));border:1px solid var(--line2);box-shadow:0 30px 60px -30px #000}
+.logo{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--red);box-shadow:0 0 0 4px #000,0 0 28px 4px rgba(255,26,36,.55)}
+.brand h1{font:800 clamp(28px,5vw,40px)/1 "Inter",sans-serif;letter-spacing:.02em;background:linear-gradient(100deg,#fff 30%,var(--red) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin-top:6px;color:var(--mut);font-size:13px;letter-spacing:.18em;font-weight:600}
+.status{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;background:var(--red-soft);border:1px solid var(--red-line);color:#ffd6d8;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--faint)}
+.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 1.6s ease-in-out infinite}
+.dot.off{background:var(--bad)}
+@keyframes pulse{50%{opacity:.35}}
+.ob{font-size:12px;color:var(--faint);font-weight:600}
+
+/* ----- stat cards ----- */
+.stats{margin-top:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{padding:18px 18px 16px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.stat .k{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.06em}
+.stat .v{margin-top:6px;font:800 30px/1.1 "Inter",sans-serif;font-variant-numeric:tabular-nums}
+.stat .s{margin-top:4px;font-size:12px;color:var(--faint)}
+
+/* ----- controls ----- */
+.controls{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.btn{cursor:pointer;height:60px;border:0;border-radius:16px;color:#fff;font:700 16px "Hind Siliguri",sans-serif;letter-spacing:.02em;background:var(--c);box-shadow:0 7px 0 color-mix(in srgb,var(--c) 45%,#000),0 16px 26px -14px var(--c);transition:transform .15s,filter .2s}
+.btn:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 45%,#000)}
+.btn:disabled{opacity:.5;pointer-events:none}
+.btn.go{--c:#dc1f28}
+.btn.st{--c:#2a2223;border:1px solid var(--line2)}
+.btn.rs{--c:#9e0009}
+
+/* ----- panels ----- */
+.grid2{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{padding:18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.panel h2{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--mut);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.panel h2 span{color:var(--faint);font-weight:600}
+.list{display:grid;gap:8px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.item .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.item .m{font-size:12px;color:var(--faint);white-space:nowrap}
+.chip{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.c-ok{background:rgba(52,211,153,.13);color:#7ef0c4}
+.c-wait{background:rgba(251,191,36,.13);color:#fde08a}
+.c-off{background:rgba(185,171,173,.13);color:#d9cdd0}
+.empty{color:var(--faint);text-align:center;padding:18px;border:1px dashed var(--line2);border-radius:12px;font-size:14px}
+.term{height:260px;overflow:auto;padding:12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font:12.5px/1.7 "JetBrains Mono",monospace;color:#cbbfc1}
+.term div{white-space:pre-wrap;word-break:break-word}
+.term .er{color:#ff8a92}.term .ok{color:#7ef0c4}.term .w{color:#fde08a}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);opacity:0;visibility:hidden;padding:11px 18px;border-radius:12px;background:var(--card2);border:1px solid var(--red-line);font-weight:600;transition:transform .3s;z-index:9;max-width:92vw}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+.toast.bad{border-color:rgba(255,90,100,.6)}
+.foot{margin-top:22px;text-align:center;font-size:12px;color:var(--faint)}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:auto 1fr}
+  .status{grid-column:1/-1;align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+  .stats{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .logo{width:72px;height:72px}
+  .controls{grid-template-columns:1fr}
+  .btn{height:54px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <img class="logo" src="/assets/og-logo.jpg" alt="OG BOT">
+    <div class="brand">
+      <h1>OG BOT</h1>
+      <p>BR RANK · GLORY · CONTROL CENTER</p>
+    </div>
+    <div class="status">
+      <span class="badge" id="conn"><i class="dot" id="connDot"></i><span id="connTxt">যুক্ত হচ্ছে…</span></span>
+      <span class="ob" id="ob">—</span>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><div class="k">মোট গ্লোরি</div><div class="v" id="sGlory">0</div><div class="s">এই সার্ভারে জমা</div></div>
+    <div class="stat"><div class="k">অনলাইন বট</div><div class="v" id="sOnline">0</div><div class="s" id="sOnlineS">০ / ০</div></div>
+    <div class="stat"><div class="k">মোট বট</div><div class="v" id="sBots">0</div><div class="s">সব অ্যাকাউন্ট</div></div>
+    <div class="stat"><div class="k">গিল্ড</div><div class="v" id="sGuilds">0</div><div class="s">নিবন্ধিত গিল্ড</div></div>
+  </section>
+
+  <section class="controls">
+    <button class="btn go" id="bStart">▶ শুরু</button>
+    <button class="btn st" id="bStop">■ বন্ধ</button>
+    <button class="btn rs" id="bRestart">↻ আবার চালু</button>
+  </section>
+
+  <section class="grid2">
+    <div class="panel">
+      <h2>গিল্ড <span id="gCount"></span></h2>
+      <div class="list" id="guilds"></div>
+    </div>
+    <div class="panel">
+      <h2>বট <span id="bCount"></span></h2>
+      <div class="list" id="bots"></div>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
+      <h2>লাইভ লগ</h2>
+      <div class="term" id="log"></div>
+    </div>
+  </section>
+
+  <p class="foot">OG BOT · শুধু অনুমোদিত ব্যবহারকারীর জন্য</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var API = (location.protocol.indexOf("http") === 0) ? "" : "http://127.0.0.1:20000";
+  var TOKEN = new URLSearchParams(location.search).get("token") || "";
+  var DEMO = (location.protocol === "file:");          // opened from disk: show sample data
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return (Number(n) || 0).toLocaleString("en-US"); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var busy = false;
+
+  function headers(extra) {
+    var h = Object.assign({ "Content-Type": "application/json" }, extra || {});
+    if (TOKEN) h["X-Panel-Token"] = TOKEN;
+    return h;
+  }
+  function call(path, body) {
+    if (DEMO) return Promise.resolve({ ok: true, msg: "ডেমো মোড: সার্ভারে যুক্ত নয়" });
+    return fetch(API + path, { method: "POST", headers: headers(), body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, msg: "সার্ভারের সাথে যোগাযোগ হচ্ছে না" }; });
+  }
+  function toast(msg, bad) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast on" + (bad ? " bad" : "");
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.className = "toast" + (bad ? " bad" : ""); }, 2800);
+  }
+
+  var demoState = {
+    phase: "online", glory: 1284, ob: "OB55", server_time: Math.floor(Date.now() / 1000),
+    guilds: [{ id: "10000000001", name: "নমুনা গিল্ড ১" }],
+    accounts: [
+      { uid: "1", nick: "ogbot_1e47", status: "ONLINE" },
+      { uid: "2", nick: "ogbot_9c02", status: "MATCH" },
+      { uid: "3", nick: "ogbot_7af1", status: "PAUSED" }
+    ],
+    lines: ["12:01:02 ✔ ম্যাচ শুরু হয়েছে", "12:01:09 ▲ অপেক্ষা করা হচ্ছে", "12:02:15 ✔ গ্লোরি যুক্ত হয়েছে"]
+  };
+
+  function chip(status) {
+    var s = String(status || "").toUpperCase();
+    if (/PAUS|STOP|OFF/.test(s)) return "c-off";
+    if (/ONLINE|MATCH|READY|SEARCH|ACTIVE|TEAM/.test(s)) return "c-ok";
+    return "c-wait";
+  }
+
+  function render(s) {
+    $("ob").textContent = "ভার্সন " + (s.ob || "—");
+    $("sGlory").textContent = fmt(s.glory);
+    var accs = s.accounts || [];
+    var online = accs.filter(function (a) { return /ONLINE|MATCH|READY|SEARCH|ACTIVE|TEAM/i.test(a.status || ""); }).length;
+    $("sOnline").textContent = fmt(online);
+    $("sOnlineS").textContent = online + " / " + accs.length;
+    $("sBots").textContent = fmt(accs.length);
+    $("sGuilds").textContent = fmt((s.guilds || []).length);
+    $("gCount").textContent = (s.guilds || []).length ? (s.guilds || []).length + " টি" : "";
+    $("bCount").textContent = accs.length ? accs.length + " টি" : "";
+
+    $("guilds").innerHTML = (s.guilds || []).length
+      ? s.guilds.map(function (g) {
+          return '<div class="item"><span class="n">' + esc(g.name || ("গিল্ড " + g.id)) + '</span><span class="m">ID ' + esc(g.id) + '</span></div>';
+        }).join("")
+      : '<div class="empty">কোনো গিল্ড যুক্ত নেই</div>';
+
+    $("bots").innerHTML = accs.length
+      ? accs.map(function (a) {
+          return '<div class="item"><span class="n">' + esc(a.nick || a.uid) + '</span><span class="chip ' + chip(a.status) + '">' + esc(a.status || "—") + '</span></div>';
+        }).join("")
+      : '<div class="empty">এখনো কোনো বট চালু হয়নি</div>';
+
+    var log = (s.lines || []).slice(-80).map(function (l) {
+      var c = /✔|সফল|ONLINE|ready/i.test(l) ? "ok" : /✖|error|fail|ban/i.test(l) ? "er" : /▲|warn|WAIT/i.test(l) ? "w" : "";
+      return '<div class="' + c + '">' + esc(l) + '</div>';
+    }).join("");
+    var box = $("log"), near = box.scrollTop + box.clientHeight >= box.scrollHeight - 40;
+    box.innerHTML = log || '<div style="color:var(--faint)">লগ এখনো খালি</div>';
+    if (near) box.scrollTop = box.scrollHeight;
+  }
+
+  function setConn(ok, text) {
+    $("connDot").className = "dot " + (ok ? "on" : "off");
+    $("connTxt").textContent = text;
+  }
+
+  function poll() {
+    if (DEMO) { setConn(true, "ডেমো মোড"); render(demoState); return setTimeout(poll, 4000); }
+    fetch(API + "/api/p/state", { cache: "no-store", headers: headers() })
+      .then(function (r) { if (r.status === 403) throw new Error("token"); return r.json(); })
+      .then(function (s) { setConn(true, "সংযুক্ত"); render(s); })
+      .catch(function (e) {
+        setConn(false, e.message === "token" ? "টোকেন দরকার (?token=…)" : "সংযোগ নেই");
+      })
+      .then(function () { setTimeout(poll, 1500); });
+  }
+
+  function act(btn, path, label) {
+    if (busy) return;
+    busy = true; btn.disabled = true;
+    call(path, path.indexOf("/start") > -1 ? { votes: 4, region: "BD" } : {}).then(function (x) {
+      toast(x.msg || label, !x.ok);
+    }).then(function () { busy = false; btn.disabled = false; });
+  }
+  $("bStart").onclick = function () { act(this, "/api/p/start", "শুরু হচ্ছে…"); };
+  $("bStop").onclick = function () { act(this, "/api/p/stop", "বন্ধ হচ্ছে…"); };
+  $("bRestart").onclick = function () { act(this, "/api/p/restart", "আবার চালু হচ্ছে…"); };
+
+  poll();
+})();
+</script>
+</body>
+</html>
